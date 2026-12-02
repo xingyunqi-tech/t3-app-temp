@@ -7,6 +7,8 @@ import './src/env.js';
 /** @type {import("next").NextConfig} */
 const config = {
   output: 'standalone',
+  poweredByHeader: false,
+  generateBuildId: () => process.env.BUILD_ID || null,
   async redirects() {
     return [
       { source: '/tests', destination: '/soulscope/tests', permanent: true },

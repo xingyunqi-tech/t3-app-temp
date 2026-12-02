@@ -15,7 +15,7 @@
     "commit": "czg",
     "changelog": "conventional-changelog -p angular -i CHANGELOG.md -s",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "node --env-file=.env migrate.mjs",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx --env-file=.env scripts/seed-test-data.ts",
     "im-bot:events": "tsx --env-file=.env scripts/im-bot-inspect-events.ts",

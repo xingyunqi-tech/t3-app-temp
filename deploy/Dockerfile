@@ -1,14 +1,19 @@
 ##### BASE
 FROM node:24-alpine AS base
-ENV COREPACK_NPM_REGISTRY=https://registry.npmmirror.com
-RUN corepack enable && corepack prepare pnpm@9.15.5 --activate
+# 国内构建传入 --build-arg NPM_REGISTRY=https://registry.npmmirror.com
+ARG NPM_REGISTRY=https://registry.npmjs.org
+ENV COREPACK_NPM_REGISTRY=$NPM_REGISTRY
+WORKDIR /app
+COPY package.json ./
+RUN corepack enable && corepack install
 
 ##### DEPENDENCIES
 FROM base AS deps
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm config set registry https://registry.npmmirror.com && \
+ARG NPM_REGISTRY=https://registry.npmjs.org
+RUN pnpm config set registry "$NPM_REGISTRY" && \
     pnpm install --frozen-lockfile
 
 ##### BUILDER
@@ -41,6 +46,8 @@ ENV NEXT_PUBLIC_DINGTALK_CORP_ID=$NEXT_PUBLIC_DINGTALK_CORP_ID
 ENV SKIP_ENV_VALIDATION=1
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# app 与 nginx 镜像分别构建，需使用同一 buildId 才能对上 /_next/static 路径
+ARG BUILD_ID=""
 RUN pnpm build
 
 # Compile seed scripts for production (no tsx in runner)
@@ -111,4 +118,5 @@ EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-CMD ["sh", "-c", "node migrate.mjs && if [ \"$RUN_SEEDS\" = 'true' ]; then node seed.mjs; fi && if [ -n \"$SEED_ADMIN_EMAIL\" ]; then node seed-admin.mjs; fi && if [ \"$SEED_IM_BOT_SALES\" = 'true' ]; then node seed-im-bot-sales.mjs; fi && if [ \"$SEED_IM_BOT_DEVOPS\" = 'true' ]; then node seed-im-bot-devops.mjs; fi && node server.js"]
+# 任一步失败立即退出容器；exec 让 node 成为 PID 1 以接收停止信号
+CMD ["sh", "-c", "set -e; node migrate.mjs; if [ \"$RUN_SEEDS\" = 'true' ]; then node seed.mjs; fi; if [ -n \"$SEED_ADMIN_EMAIL\" ]; then node seed-admin.mjs; fi; if [ \"$SEED_IM_BOT_SALES\" = 'true' ]; then node seed-im-bot-sales.mjs; fi; if [ \"$SEED_IM_BOT_DEVOPS\" = 'true' ]; then node seed-im-bot-devops.mjs; fi; exec node server.js"]
