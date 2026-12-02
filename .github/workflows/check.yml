@@ -56,7 +56,8 @@ jobs:
   # 在空库上执行 migrate.mjs（与容器启动同一脚本），再基于生产构建跑 E2E
   e2e:
     name: E2E Tests
-    runs-on: ubuntu-latest
+    # Playwright 1.58 不支持 ubuntu-latest（26.04）的浏览器依赖安装
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
       postgres:
