@@ -1,15 +1,15 @@
 'use client';
 
 import { DownloadOutlined } from '@ant-design/icons';
+import { useQuery } from '@tanstack/react-query';
 import { Button, DatePicker, Input, Select, Space, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import XLSX from 'xlsx-js-style';
-
 import { MODULE_NAME } from '@/modules/sim-card/constants';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 type ClickLogRow = {
   id: number;
@@ -36,25 +36,32 @@ export default function AdminSimCardClickLogsPage() {
   const pageSize = 20;
 
   // 获取套餐列表（用于筛选下拉）
-  const { data: allPackages } = api.simCard.admin.list.useQuery();
+  const trpc = useTRPC();
+  const { data: allPackages } = useQuery(
+    trpc.simCard.admin.list.queryOptions(),
+  );
 
-  const { data, isLoading } = api.simCard.admin.clickLogs.useQuery({
-    packageId,
-    search: search || undefined,
-    startDate: dateRange?.[0]?.startOf('day').toISOString(),
-    endDate: dateRange?.[1]?.endOf('day').toISOString(),
-    limit: pageSize,
-    offset: (page - 1) * pageSize,
-  });
-
-  const exportQuery = api.simCard.admin.exportClickLogs.useQuery(
-    {
+  const { data, isLoading } = useQuery(
+    trpc.simCard.admin.clickLogs.queryOptions({
       packageId,
       search: search || undefined,
       startDate: dateRange?.[0]?.startOf('day').toISOString(),
       endDate: dateRange?.[1]?.endOf('day').toISOString(),
-    },
-    { enabled: false },
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
+    }),
+  );
+
+  const exportQuery = useQuery(
+    trpc.simCard.admin.exportClickLogs.queryOptions(
+      {
+        packageId,
+        search: search || undefined,
+        startDate: dateRange?.[0]?.startOf('day').toISOString(),
+        endDate: dateRange?.[1]?.endOf('day').toISOString(),
+      },
+      { enabled: false },
+    ),
   );
 
   async function handleExport() {
@@ -185,7 +192,7 @@ export default function AdminSimCardClickLogsPage() {
     <main className="min-h-screen bg-gray-50">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="font-bold text-2xl text-gray-900">
+          <h1 className="text-2xl font-bold text-gray-900">
             {MODULE_NAME} - 办理点击记录
           </h1>
           <Button

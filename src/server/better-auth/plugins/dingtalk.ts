@@ -107,12 +107,15 @@ export const dingtalkAuth = () =>
               if (updated) user = updated as unknown as UserRow;
             }
           } else {
-            const created = await ctx.context.internalAdapter.createUser({
-              email: tempEmail(phone),
-              name: dingtalkName || phone,
-              phoneNumber: phone,
-              phoneNumberVerified: true,
-            });
+            const created = await ctx.context.internalAdapter.createUser(
+              {
+                email: tempEmail(phone),
+                name: dingtalkName || phone,
+                phoneNumber: phone,
+                phoneNumberVerified: true,
+              },
+              { method: 'dingtalk' },
+            );
             if (!created) {
               throw new APIError('INTERNAL_SERVER_ERROR', {
                 message: '创建用户失败',

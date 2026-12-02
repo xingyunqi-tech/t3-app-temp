@@ -1,5 +1,6 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { LogOut, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -9,7 +10,7 @@ import { authClient } from '@/lib/auth-client';
 import { identifierKind } from '@/lib/auth-methods';
 import { getModuleByPathname } from '@/modules/registry';
 import { useDefaultModuleId } from '@/shared/components/default-module-provider';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 export function Header() {
   const pathname = usePathname();
@@ -17,10 +18,13 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const { data: session } = authClient.useSession();
-  const { data: isAdmin } = api.sys.checkRole.useQuery(undefined, {
-    enabled: !!session?.user,
-    staleTime: Infinity,
-  });
+  const trpc = useTRPC();
+  const { data: isAdmin } = useQuery(
+    trpc.sys.checkRole.queryOptions(undefined, {
+      enabled: !!session?.user,
+      staleTime: Infinity,
+    }),
+  );
 
   useEffect(() => {
     setMounted(true);
@@ -42,7 +46,7 @@ export function Header() {
         const isActive = link.href === activeNavHref;
         return (
           <Link
-            className={`flex items-center gap-1.5 font-medium text-sm transition-colors ${
+            className={`flex items-center gap-1.5 text-sm font-medium transition-colors ${
               isActive ? theme.active : 'text-gray-600'
             }`}
             href={link.href}
@@ -55,7 +59,7 @@ export function Header() {
       })}
       {mounted && isAdmin && (
         <Link
-          className={`flex items-center gap-1.5 font-medium text-sm transition-colors ${
+          className={`flex items-center gap-1.5 text-sm font-medium transition-colors ${
             pathname.startsWith('/admin') ? theme.active : 'text-gray-600'
           }`}
           href={`/admin/${mod.id}`}
@@ -68,11 +72,11 @@ export function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-50 w-full border-gray-200 border-b bg-white/80 backdrop-blur-sm">
+    <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white/80 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-8">
           <Link
-            className={`font-bold text-xl ${theme.brand}`}
+            className={`text-xl font-bold ${theme.brand}`}
             href={mod.basePath}
           >
             {mod.name}
@@ -82,13 +86,13 @@ export function Header() {
         <div className="flex items-center gap-4">
           {mounted && session?.user ? (
             <div className="flex items-center gap-3">
-              <span className="hidden max-w-48 truncate text-gray-600 text-sm sm:inline">
+              <span className="hidden max-w-48 truncate text-sm text-gray-600 sm:inline">
                 {identifierKind === 'phone'
                   ? session.user.name
                   : (session.user.email ?? session.user.name)}
               </span>
               <button
-                className="flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1.5 text-gray-600 text-sm transition-colors hover:bg-gray-50"
+                className="flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-600 transition-colors hover:bg-gray-50"
                 onClick={() => {
                   toast('确定要退出登录吗？', {
                     action: {
@@ -116,7 +120,7 @@ export function Header() {
             </div>
           ) : mounted ? (
             <Link
-              className={`rounded-lg px-4 py-2 font-medium text-sm text-white transition-colors ${theme.btn}`}
+              className={`rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors ${theme.btn}`}
               href="/signin"
             >
               登录
@@ -139,7 +143,7 @@ export function Header() {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <nav className="flex flex-col gap-4 border-gray-200 border-t bg-white px-6 py-4 md:hidden">
+        <nav className="flex flex-col gap-4 border-t border-gray-200 bg-white px-6 py-4 md:hidden">
           {navLinks}
         </nav>
       )}

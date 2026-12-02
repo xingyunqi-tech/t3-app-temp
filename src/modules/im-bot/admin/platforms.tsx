@@ -1,10 +1,11 @@
 'use client';
 
 import { CopyOutlined } from '@ant-design/icons';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button, Card, Flex, Form, Input, Switch, Tooltip } from 'antd';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 import { type BotPlatform, PLATFORM_LABELS } from '../constants';
 
 const PLATFORM_FIELDS: Record<
@@ -151,22 +152,27 @@ function PlatformCard({
 }
 
 export default function ImBotPlatformsPage() {
-  const { data: platforms, refetch } = api.imBot.admin.listPlatforms.useQuery();
+  const trpc = useTRPC();
+  const { data: platforms, refetch } = useQuery(
+    trpc.imBot.admin.listPlatforms.queryOptions(),
+  );
 
-  const upsertMutation = api.imBot.admin.upsertPlatform.useMutation({
-    onSuccess: () => {
-      toast.success('保存成功');
-      void refetch();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const upsertMutation = useMutation(
+    trpc.imBot.admin.upsertPlatform.mutationOptions({
+      onSuccess: () => {
+        toast.success('保存成功');
+        void refetch();
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
   const platformMap = new Map(platforms?.map((p) => [p.platform, p]));
 
   return (
     <main className="min-h-screen bg-gray-50">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        <h1 className="mb-6 font-bold text-2xl text-gray-900">平台配置</h1>
+        <h1 className="mb-6 text-2xl font-bold text-gray-900">平台配置</h1>
         <Flex gap={16} vertical>
           {(['feishu', 'dingtalk', 'wecom'] as BotPlatform[]).map((p) => (
             <PlatformCard

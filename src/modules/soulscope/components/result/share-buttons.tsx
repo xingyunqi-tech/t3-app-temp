@@ -18,7 +18,7 @@ export function ShareButtons({ shareToken }: { shareToken: string }) {
   return (
     <div className="flex items-center gap-3">
       <button
-        className="flex items-center gap-1.5 rounded-lg border border-gray-300 px-4 py-2 text-gray-600 text-sm transition-colors hover:bg-gray-50"
+        className="flex items-center gap-1.5 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-600 transition-colors hover:bg-gray-50"
         onClick={handleCopy}
         type="button"
       >

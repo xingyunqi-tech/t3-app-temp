@@ -146,7 +146,7 @@ function OtpBoxes({
         {digits.map((digit, i) => (
           <input
             aria-label={`验证码第 ${i + 1} 位`}
-            className="h-12 w-12 flex-1 rounded-lg border border-gray-300 text-center font-semibold text-lg transition-colors focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+            className="h-12 w-12 flex-1 rounded-lg border border-gray-300 text-center text-lg font-semibold transition-colors focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 focus:outline-none"
             inputMode="numeric"
             key={i}
             maxLength={1}
@@ -210,14 +210,14 @@ function EmailPasswordForm({
   return (
     <>
       {error && (
-        <div className="mb-4 rounded-lg bg-red-50 p-3 text-center text-red-600 text-sm">
+        <div className="mb-4 rounded-lg bg-red-50 p-3 text-center text-sm text-red-600">
           {error}
         </div>
       )}
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div>
           <label
-            className="mb-1 block font-medium text-gray-700 text-sm"
+            className="mb-1 block text-sm font-medium text-gray-700"
             htmlFor="ep-email"
           >
             邮箱
@@ -235,7 +235,7 @@ function EmailPasswordForm({
         </div>
         <div>
           <label
-            className="mb-1 block font-medium text-gray-700 text-sm"
+            className="mb-1 block text-sm font-medium text-gray-700"
             htmlFor="ep-password"
           >
             密码
@@ -361,7 +361,7 @@ function EmailOtpForm({
   return (
     <>
       {error && (
-        <div className="mb-4 rounded-lg bg-red-50 p-3 text-center text-red-600 text-sm">
+        <div className="mb-4 rounded-lg bg-red-50 p-3 text-center text-sm text-red-600">
           {error}
         </div>
       )}
@@ -369,7 +369,7 @@ function EmailOtpForm({
         <form className="space-y-4" onSubmit={handleSend}>
           <div>
             <label
-              className="mb-1 block font-medium text-gray-700 text-sm"
+              className="mb-1 block text-sm font-medium text-gray-700"
               htmlFor="eo-email"
             >
               邮箱
@@ -395,12 +395,12 @@ function EmailOtpForm({
         </form>
       ) : (
         <form className="space-y-4" onSubmit={handleVerify} ref={formRef}>
-          <p className="mb-2 text-center text-gray-500 text-sm">
+          <p className="mb-2 text-center text-sm text-gray-500">
             验证码已发送至 {email}
           </p>
           <div>
             <label
-              className="mb-2 block font-medium text-gray-700 text-sm"
+              className="mb-2 block text-sm font-medium text-gray-700"
               htmlFor="eo-otp-hidden"
             >
               验证码
@@ -415,7 +415,7 @@ function EmailOtpForm({
             {loading ? '验证中...' : '登录'}
           </button>
           <button
-            className="w-full text-center text-gray-400 text-sm disabled:opacity-40"
+            className="w-full text-center text-sm text-gray-400 disabled:opacity-40"
             disabled={countdown > 0}
             onClick={() => {
               setStep('input');
@@ -530,7 +530,7 @@ function PhoneOtpForm({
   return (
     <>
       {error && (
-        <div className="mb-4 rounded-lg bg-red-50 p-3 text-center text-red-600 text-sm">
+        <div className="mb-4 rounded-lg bg-red-50 p-3 text-center text-sm text-red-600">
           {error}
         </div>
       )}
@@ -538,7 +538,7 @@ function PhoneOtpForm({
         <form className="space-y-4" onSubmit={handleSend}>
           <div>
             <label
-              className="mb-1 block font-medium text-gray-700 text-sm"
+              className="mb-1 block text-sm font-medium text-gray-700"
               htmlFor="po-phone"
             >
               手机号
@@ -566,12 +566,12 @@ function PhoneOtpForm({
         </form>
       ) : (
         <form className="space-y-4" onSubmit={handleVerify} ref={formRef}>
-          <p className="mb-2 text-center text-gray-500 text-sm">
+          <p className="mb-2 text-center text-sm text-gray-500">
             验证码已发送至 {phone}
           </p>
           <div>
             <label
-              className="mb-2 block font-medium text-gray-700 text-sm"
+              className="mb-2 block text-sm font-medium text-gray-700"
               htmlFor="po-otp-hidden"
             >
               验证码
@@ -586,7 +586,7 @@ function PhoneOtpForm({
             {loading ? '验证中...' : '登录'}
           </button>
           <button
-            className="w-full text-center text-gray-400 text-sm disabled:opacity-40"
+            className="w-full text-center text-sm text-gray-400 disabled:opacity-40"
             disabled={countdown > 0}
             onClick={() => {
               setStep('input');
@@ -635,14 +635,14 @@ function DingtalkAutoLogin({
 
   if (status === 'idle' || status === 'pending' || status === 'done') {
     return (
-      <p className="text-center text-gray-500 text-sm">钉钉免登中&hellip;</p>
+      <p className="text-center text-sm text-gray-500">钉钉免登中&hellip;</p>
     );
   }
 
   return (
     <>
       {status === 'failed' && (
-        <p className="mb-4 text-center text-gray-400 text-xs">
+        <p className="mb-4 text-center text-xs text-gray-400">
           {error
             ? `${error}，请使用手机验证码登录`
             : '钉钉免登失败，请使用手机验证码登录'}
@@ -687,16 +687,16 @@ function SignInForm() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-orange-50 to-pink-50 px-4">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <Link className={`font-bold text-3xl ${mod.theme.brand}`} href="/">
+          <Link className={`text-3xl font-bold ${mod.theme.brand}`} href="/">
             {siteName}
           </Link>
         </div>
 
         <div className="rounded-2xl bg-white p-8 shadow-lg">
-          <h1 className="mb-2 text-center font-semibold text-2xl text-gray-900">
+          <h1 className="mb-2 text-center text-2xl font-semibold text-gray-900">
             登录
           </h1>
-          <p className="mb-6 text-center text-gray-500 text-sm">
+          <p className="mb-6 text-center text-sm text-gray-500">
             {subtitle[authMethod]}
           </p>
 

@@ -14,11 +14,11 @@ export default function ErrorPage({
       <Header />
       <main className="min-h-screen bg-white">
         <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6 lg:px-8">
-          <h1 className="font-bold text-6xl text-purple-600">出错了</h1>
-          <p className="mt-4 text-gray-600 text-lg">
+          <h1 className="text-6xl font-bold text-purple-600">出错了</h1>
+          <p className="mt-4 text-lg text-gray-600">
             抱歉，页面加载时遇到了问题
           </p>
-          <p className="mt-2 text-gray-400 text-sm">
+          <p className="mt-2 text-sm text-gray-400">
             请稍后重试，如果问题持续存在请联系我们
           </p>
           <button

@@ -60,7 +60,7 @@ export function SimCardPackageCard({
             <div className="min-w-0 flex-1">
               <div className="mb-1 flex items-center gap-2">
                 <span
-                  className="shrink-0 rounded-md px-2 py-0.5 font-bold text-[10px]"
+                  className="shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold"
                   style={{
                     backgroundColor: hexToRgba(accent, 0.12),
                     color: accent,
@@ -69,14 +69,14 @@ export function SimCardPackageCard({
                   {carrier}
                 </span>
               </div>
-              <h3 className="font-bold text-base text-gray-900 leading-tight">
+              <h3 className="text-base leading-tight font-bold text-gray-900">
                 {title}
               </h3>
             </div>
             <div className="ml-3 flex shrink-0 flex-col items-end">
               {detailImageUrl && (
                 <button
-                  className="mb-1 flex cursor-pointer items-center gap-1 font-medium text-[10px]"
+                  className="mb-1 flex cursor-pointer items-center gap-1 text-[10px] font-medium"
                   onClick={() => setShowDetail(true)}
                   style={{ color: hexToRgba(accent, 0.6) }}
                   type="button"
@@ -88,13 +88,13 @@ export function SimCardPackageCard({
               <div className="text-right">
                 <div className="flex items-baseline gap-1">
                   <span
-                    className="font-bold text-[10px]"
+                    className="text-[10px] font-bold"
                     style={{ color: accent }}
                   >
                     ¥
                   </span>
                   <span
-                    className="font-black text-xl leading-none"
+                    className="text-xl leading-none font-black"
                     style={{ color: accent }}
                   >
                     {formatSimCardPrice(monthlyPrice)}
@@ -115,7 +115,7 @@ export function SimCardPackageCard({
                 {dataAllowance && (
                   <div className="flex flex-col items-center">
                     <span
-                      className="font-bold text-sm"
+                      className="text-sm font-bold"
                       style={{ color: accent }}
                     >
                       {dataAllowance}
@@ -132,7 +132,7 @@ export function SimCardPackageCard({
                 {callMinutes && (
                   <div className="flex flex-col items-center">
                     <span
-                      className="font-bold text-sm"
+                      className="text-sm font-bold"
                       style={{ color: accent }}
                     >
                       {callMinutes}
@@ -163,7 +163,7 @@ export function SimCardPackageCard({
 
             {/* 套餐说明 */}
             {description && (
-              <p className="text-[11px] text-gray-500 leading-relaxed">
+              <p className="text-[11px] leading-relaxed text-gray-500">
                 {description}
               </p>
             )}
@@ -171,7 +171,7 @@ export function SimCardPackageCard({
 
           {/* 办理按钮 */}
           <button
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 font-bold text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
             disabled={!purchaseLink}
             onClick={() => purchaseLink && onBuy(purchaseLink)}
             style={{
@@ -200,7 +200,7 @@ export function SimCardPackageCard({
             role="document"
           >
             <button
-              className="sticky top-2 z-10 float-right mr-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white text-xl"
+              className="sticky top-2 z-10 float-right mr-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-xl text-white"
               onClick={() => setShowDetail(false)}
               type="button"
             >

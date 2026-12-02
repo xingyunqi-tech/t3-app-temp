@@ -19,6 +19,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   ColorPicker,
@@ -46,7 +47,7 @@ import {
 import type { PackageButton, PackageSpec } from '@/modules/battery-swap/schema';
 import { formatPrice } from '@/modules/battery-swap/schema';
 import { ImageUploader } from '@/shared/components/admin/image-uploader';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 // ── 拖拽行组件 ──────────────────────────────────────────
 
@@ -217,54 +218,71 @@ function buildDefaultEditing(): EditingPackage {
 // ── 主组件 ──────────────────────────────────────────────
 
 export default function AdminBatterySwapPage() {
-  const { data: packages, refetch } = api.batterySwap.admin.list.useQuery();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const { data: packages, refetch } = useQuery(
+    trpc.batterySwap.admin.list.queryOptions(),
+  );
 
-  const upsertMutation = api.batterySwap.admin.upsert.useMutation({
-    onSuccess: () => {
-      toast.success('保存成功');
-      void refetch();
-      setEditing(null);
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const upsertMutation = useMutation(
+    trpc.batterySwap.admin.upsert.mutationOptions({
+      onSuccess: () => {
+        toast.success('保存成功');
+        void refetch();
+        setEditing(null);
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
-  const toggleMutation = api.batterySwap.admin.toggleActive.useMutation({
-    onSuccess: () => {
-      toast.success('状态已更新');
-      void refetch();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const toggleMutation = useMutation(
+    trpc.batterySwap.admin.toggleActive.mutationOptions({
+      onSuccess: () => {
+        toast.success('状态已更新');
+        void refetch();
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
-  const deleteMutation = api.batterySwap.admin.delete.useMutation({
-    onSuccess: () => {
-      toast.success('已删除');
-      void refetch();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const deleteMutation = useMutation(
+    trpc.batterySwap.admin.delete.mutationOptions({
+      onSuccess: () => {
+        toast.success('已删除');
+        void refetch();
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
-  const reorderMutation = api.batterySwap.admin.reorder.useMutation({
-    onSuccess: () => void refetch(),
-    onError: (err) => {
-      toast.error(err.message);
-      // 回滚：用服务端数据恢复本地状态
-      void refetch();
-    },
-  });
+  const reorderMutation = useMutation(
+    trpc.batterySwap.admin.reorder.mutationOptions({
+      onSuccess: () => void refetch(),
+      onError: (err) => {
+        toast.error(err.message);
+        // 回滚：用服务端数据恢复本地状态
+        void refetch();
+      },
+    }),
+  );
 
   // ── Banner 配置 ──────────────────────────────────────
-  const utils = api.useUtils();
-  const { data: bannerConfig } = api.sys.getConfig.useQuery({
-    key: BANNER_CONFIG_KEY,
-  });
-  const setConfigMutation = api.sys.setConfig.useMutation({
-    onSuccess: () => {
-      toast.success('Banner 已更新');
-      void utils.sys.getConfig.invalidate({ key: BANNER_CONFIG_KEY });
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const { data: bannerConfig } = useQuery(
+    trpc.sys.getConfig.queryOptions({
+      key: BANNER_CONFIG_KEY,
+    }),
+  );
+  const setConfigMutation = useMutation(
+    trpc.sys.setConfig.mutationOptions({
+      onSuccess: () => {
+        toast.success('Banner 已更新');
+        void queryClient.invalidateQueries(
+          trpc.sys.getConfig.queryFilter({ key: BANNER_CONFIG_KEY }),
+        );
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
   const [editing, setEditing] = useState<EditingPackage | null>(null);
 
   // ── 拖拽排序（乐观更新，先更新 UI 再提交服务器）──────
@@ -460,7 +478,7 @@ export default function AdminBatterySwapPage() {
             ¥{formatPrice(r.salePrice)}
           </span>
           <br />
-          <span className="text-gray-400 text-xs line-through">
+          <span className="text-xs text-gray-400 line-through">
             ¥{formatPrice(r.originalPrice)}
           </span>
         </span>
@@ -565,7 +583,7 @@ export default function AdminBatterySwapPage() {
       <main className="min-h-screen bg-gray-50">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="mb-6 flex items-center justify-between">
-            <h1 className="font-bold text-2xl text-gray-900">
+            <h1 className="text-2xl font-bold text-gray-900">
               {MODULE_NAME}管理
             </h1>
             <Button
@@ -752,7 +770,7 @@ export default function AdminBatterySwapPage() {
                     style={{ width: 140 }}
                     value={spec.price}
                   />
-                  <span className="text-gray-500 text-sm leading-8">元/月</span>
+                  <span className="text-sm leading-8 text-gray-500">元/月</span>
                   {editing.specs.length > 1 && (
                     <Button
                       danger

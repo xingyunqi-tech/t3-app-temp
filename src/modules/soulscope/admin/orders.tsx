@@ -1,11 +1,12 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import type { TableProps } from 'antd';
 import { Breadcrumb, Table, Tag } from 'antd';
 import Link from 'next/link';
 import { useState } from 'react';
 import { MODULE_NAME } from '@/modules/soulscope/constants';
-import { api, type RouterOutputs } from '@/trpc/react';
+import { type RouterOutputs, useTRPC } from '@/trpc/react';
 
 const PAGE_SIZE = 20;
 
@@ -52,10 +53,13 @@ const columns: TableProps<OrderItem>['columns'] = [
 export default function AdminOrdersPage() {
   const [page, setPage] = useState(1);
 
-  const { data, isLoading } = api.soulscope.admin.allOrders.useQuery({
-    limit: PAGE_SIZE,
-    offset: (page - 1) * PAGE_SIZE,
-  });
+  const trpc = useTRPC();
+  const { data, isLoading } = useQuery(
+    trpc.soulscope.admin.allOrders.queryOptions({
+      limit: PAGE_SIZE,
+      offset: (page - 1) * PAGE_SIZE,
+    }),
+  );
 
   return (
     <main style={{ minHeight: '100vh', background: '#f5f5f5' }}>

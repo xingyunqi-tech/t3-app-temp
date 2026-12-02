@@ -177,7 +177,7 @@ export default async function WheelPage({ params }: Props) {
 
         <div className="mx-auto max-w-2xl px-4 pt-16 pb-12">
           <h1
-            className="mb-8 text-center font-extrabold text-3xl text-white"
+            className="mb-8 text-center text-3xl font-extrabold text-white"
             style={{
               textShadow:
                 '0 2px 8px rgba(0,0,0,0.15), 0 0 20px rgba(255,255,255,0.2)',
@@ -189,7 +189,7 @@ export default async function WheelPage({ params }: Props) {
           {notStarted ? (
             <div className="flex flex-col items-center gap-3 py-16 text-center">
               <div className="text-5xl">⏳</div>
-              <p className="font-semibold text-white text-xl">活动尚未开始</p>
+              <p className="text-xl font-semibold text-white">活动尚未开始</p>
               <p className="text-white/80">
                 预计开始时间：
                 {activity.startAt
@@ -200,7 +200,7 @@ export default async function WheelPage({ params }: Props) {
           ) : ended ? (
             <div className="flex flex-col items-center gap-3 py-16 text-center">
               <div className="text-5xl">🎉</div>
-              <p className="font-semibold text-white text-xl">活动已结束</p>
+              <p className="text-xl font-semibold text-white">活动已结束</p>
               <p className="text-white/80">感谢您的参与！</p>
             </div>
           ) : (
@@ -241,7 +241,7 @@ export default async function WheelPage({ params }: Props) {
             </div>
             {activity.rules?.html && (
               <div
-                className="rich-text text-gray-500 text-sm"
+                className="rich-text text-sm text-gray-500"
                 // biome-ignore lint/security/noDangerouslySetInnerHtml: 内容由管理员后台录入，渲染前已用 sanitize-html 净化
                 dangerouslySetInnerHTML={{
                   __html: sanitizeHtml(
@@ -313,18 +313,18 @@ export default async function WheelPage({ params }: Props) {
                                 : '🎯'}
                         </div>
                       )}
-                      <span className="text-center font-medium text-gray-700 text-sm leading-tight">
+                      <span className="text-center text-sm leading-tight font-medium text-gray-700">
                         {prize.name}
                       </span>
                       {(prize.value?.display as string) && (
                         <span
-                          className="font-semibold text-sm"
+                          className="text-sm font-semibold"
                           style={{ color: '#FF6B3D' }}
                         >
                           {prize.value?.display as string}元
                         </span>
                       )}
-                      <span className="text-gray-400 text-xs">
+                      <span className="text-xs text-gray-400">
                         {PRIZE_TYPE_LABELS[prize.type] ?? prize.type}
                       </span>
                     </div>

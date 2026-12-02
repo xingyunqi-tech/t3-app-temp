@@ -32,8 +32,8 @@ export default defineConfig({
     ],
   },
   resolve: {
+    tsconfigPaths: true,
     alias: {
-      '@': path.resolve(import.meta.dirname, './src'),
       'server-only': path.resolve(
         import.meta.dirname,
         './tests/__mocks__/server-only.ts',

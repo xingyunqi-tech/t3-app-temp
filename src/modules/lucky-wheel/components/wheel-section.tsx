@@ -1,5 +1,6 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { authClient } from '@/lib/auth-client';
 import { isDingtalkEnabled } from '@/lib/auth-methods';
@@ -8,7 +9,7 @@ import { MyPrizesSheet } from '@/modules/lucky-wheel/components/wheel/my-prizes-
 import { UserInfoModal } from '@/modules/lucky-wheel/components/wheel/user-info-modal';
 import type { Prize } from '@/modules/lucky-wheel/components/wheel/wheel-container';
 import { WheelContainer } from '@/modules/lucky-wheel/components/wheel/wheel-container';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 interface WheelSectionProps {
   activityId: string;
@@ -77,11 +78,13 @@ export function WheelSection({
   }, [activityId]);
 
   // 查询 DB 中最近一次的 userInfo（已抽奖用户）
-  const { data: savedUserInfo, isLoading: isLoadingUserInfo } =
-    api.luckyWheel.record.getMyUserInfo.useQuery(
+  const trpc = useTRPC();
+  const { data: savedUserInfo, isLoading: isLoadingUserInfo } = useQuery(
+    trpc.luckyWheel.record.getMyUserInfo.queryOptions(
       { activityId },
       { enabled: isLoggedIn },
-    );
+    ),
+  );
 
   // 优先级：DB 历史 > localStorage > null（触发弹窗）
   const userInfo =

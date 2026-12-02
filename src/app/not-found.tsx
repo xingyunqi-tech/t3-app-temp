@@ -8,9 +8,9 @@ export default function NotFound() {
       <Header />
       <main className="min-h-screen bg-white">
         <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6 lg:px-8">
-          <h1 className="font-bold text-6xl text-purple-600">404</h1>
-          <p className="mt-4 text-gray-600 text-lg">页面未找到</p>
-          <p className="mt-2 text-gray-400 text-sm">
+          <h1 className="text-6xl font-bold text-purple-600">404</h1>
+          <p className="mt-4 text-lg text-gray-600">页面未找到</p>
+          <p className="mt-2 text-sm text-gray-400">
             你访问的页面不存在或已被移除
           </p>
           <Link

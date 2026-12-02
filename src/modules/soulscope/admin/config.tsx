@@ -1,5 +1,6 @@
 'use client';
 
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Breadcrumb,
   Button,
@@ -14,7 +15,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { MODULE_NAME } from '@/modules/soulscope/constants';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 type ConfigType = 'text' | 'password' | 'number' | 'textarea';
 
@@ -34,20 +35,22 @@ const REPORT_CONFIGS: ConfigDef[] = [
 
 function ConfigItem({ configKey, label, type }: ConfigDef) {
   const [value, setValue] = useState<string | number>('');
-  const utils = api.useUtils();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
 
-  const { data, isLoading } = api.sys.getConfig.useQuery(
-    { key: configKey },
-    { retry: false },
+  const { data, isLoading } = useQuery(
+    trpc.sys.getConfig.queryOptions({ key: configKey }, { retry: false }),
   );
 
-  const setConfig = api.sys.setConfig.useMutation({
-    onSuccess: () => {
-      toast.success(`${label} 已保存`);
-      void utils.sys.getConfig.invalidate();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const setConfig = useMutation(
+    trpc.sys.setConfig.mutationOptions({
+      onSuccess: () => {
+        toast.success(`${label} 已保存`);
+        void queryClient.invalidateQueries(trpc.sys.getConfig.queryFilter());
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
   useEffect(() => {
     if (data?.value !== undefined) {

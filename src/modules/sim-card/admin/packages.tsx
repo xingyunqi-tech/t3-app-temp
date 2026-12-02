@@ -15,6 +15,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   Button,
   ColorPicker,
@@ -34,7 +35,7 @@ import { toast } from 'sonner';
 import { MODULE_NAME } from '@/modules/sim-card/constants';
 import { formatSimCardPrice } from '@/modules/sim-card/schema';
 import { ImageUploader } from '@/shared/components/admin/image-uploader';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 // ── 拖拽行组件 ──────────────────────────────────────────
 
@@ -142,40 +143,51 @@ const DEFAULT_EDITING: EditingPackage = {
 // ── 主组件 ──────────────────────────────────────────────
 
 export default function AdminSimCardPackagesPage() {
-  const { data: packages, refetch } = api.simCard.admin.list.useQuery();
+  const trpc = useTRPC();
+  const { data: packages, refetch } = useQuery(
+    trpc.simCard.admin.list.queryOptions(),
+  );
 
-  const upsertMutation = api.simCard.admin.upsert.useMutation({
-    onSuccess: () => {
-      toast.success('保存成功');
-      void refetch();
-      setEditing(null);
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const upsertMutation = useMutation(
+    trpc.simCard.admin.upsert.mutationOptions({
+      onSuccess: () => {
+        toast.success('保存成功');
+        void refetch();
+        setEditing(null);
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
-  const toggleMutation = api.simCard.admin.toggleActive.useMutation({
-    onSuccess: () => {
-      toast.success('状态已更新');
-      void refetch();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const toggleMutation = useMutation(
+    trpc.simCard.admin.toggleActive.mutationOptions({
+      onSuccess: () => {
+        toast.success('状态已更新');
+        void refetch();
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
-  const deleteMutation = api.simCard.admin.delete.useMutation({
-    onSuccess: () => {
-      toast.success('已删除');
-      void refetch();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const deleteMutation = useMutation(
+    trpc.simCard.admin.delete.mutationOptions({
+      onSuccess: () => {
+        toast.success('已删除');
+        void refetch();
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
-  const reorderMutation = api.simCard.admin.reorder.useMutation({
-    onSuccess: () => void refetch(),
-    onError: (err) => {
-      toast.error(err.message);
-      void refetch();
-    },
-  });
+  const reorderMutation = useMutation(
+    trpc.simCard.admin.reorder.mutationOptions({
+      onSuccess: () => void refetch(),
+      onError: (err) => {
+        toast.error(err.message);
+        void refetch();
+      },
+    }),
+  );
 
   const [editing, setEditing] = useState<EditingPackage | null>(null);
 
@@ -401,7 +413,7 @@ export default function AdminSimCardPackagesPage() {
     <main className="min-h-screen bg-gray-50">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="font-bold text-2xl text-gray-900">
+          <h1 className="text-2xl font-bold text-gray-900">
             {MODULE_NAME}管理
           </h1>
           <Button

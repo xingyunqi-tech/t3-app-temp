@@ -109,7 +109,7 @@ describe('WecomSheetAdapter.queryRecords — 翻页', () => {
     await adapter.queryRecords(wecomConfig, {});
 
     const body = JSON.parse(
-      String((fetchMock.mock.calls[0]?.[1] as RequestInit).body),
+      String((fetchMock.mock.calls[0]?.[1] as RequestInit | undefined)?.body),
     ) as Record<string, unknown>;
     expect(body).not.toHaveProperty('offset');
     expect(fetchMock).toHaveBeenCalledTimes(1);

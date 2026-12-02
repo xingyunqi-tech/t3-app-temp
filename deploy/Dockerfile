@@ -11,7 +11,7 @@ RUN corepack enable && corepack install
 FROM base AS deps
 WORKDIR /app
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 ARG NPM_REGISTRY=https://registry.npmjs.org
 RUN pnpm config set registry "$NPM_REGISTRY" && \
     pnpm install --frozen-lockfile

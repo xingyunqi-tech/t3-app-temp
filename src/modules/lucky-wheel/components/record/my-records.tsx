@@ -1,8 +1,9 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { RECORD_STATUS_LABELS } from '@/modules/lucky-wheel/constants';
 import { SkeletonBlock, SkeletonCircle } from '@/shared/components/skeleton';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 const STATUS_CONFIG: Record<
   string,
@@ -43,7 +44,7 @@ function StatusTag({ status }: { status: string }) {
   };
   return (
     <span
-      className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 font-medium text-xs"
+      className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium"
       style={{ backgroundColor: config.bg, color: config.text }}
       title={config.desc}
     >
@@ -120,7 +121,7 @@ export function RecordListContent({
             <p className="truncate font-medium text-gray-900">
               {record.isWin && record.prize ? record.prize.name : '谢谢参与'}
             </p>
-            <p className="truncate text-gray-400 text-xs">
+            <p className="truncate text-xs text-gray-400">
               {record.activity?.name} &middot;{' '}
               {new Date(record.createdAt).toLocaleString()}
             </p>
@@ -131,7 +132,7 @@ export function RecordListContent({
             <StatusTag status={record.status} />
           ) : (
             <span
-              className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 font-medium text-gray-400 text-xs"
+              className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium text-gray-400"
               style={{ backgroundColor: '#F9FAFB' }}
             >
               未中奖
@@ -146,8 +147,10 @@ export function RecordListContent({
 // ─── Standalone list component (for the /lucky-wheel/records page) ───
 
 export function MyRecords() {
-  const { data: records, isLoading } =
-    api.luckyWheel.record.myRecords.useQuery();
+  const trpc = useTRPC();
+  const { data: records, isLoading } = useQuery(
+    trpc.luckyWheel.record.myRecords.queryOptions(),
+  );
 
   return <RecordListContent isLoading={isLoading} records={records} />;
 }

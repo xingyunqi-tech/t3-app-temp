@@ -1,5 +1,6 @@
 'use client';
 
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   Card,
@@ -18,7 +19,7 @@ import dayjs from 'dayjs';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import XLSX from 'xlsx-js-style';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 import { type BotPlatform, PLATFORM_LABELS } from '../constants';
 
 const { RangePicker } = DatePicker;
@@ -132,23 +133,30 @@ export default function ImBotEventLogsPage() {
   const [purgeDate, setPurgeDate] = useState<dayjs.Dayjs | null>(null);
   const [purgeModalOpen, setPurgeModalOpen] = useState(false);
 
-  const utils = api.useUtils();
-  const { data: stats } = api.imBot.admin.getStats.useQuery();
-  const { data: logStats } = api.imBot.admin.getEventLogStats.useQuery();
-  const { data: logs, isLoading } = api.imBot.admin.listEventLogs.useQuery({
-    ...filters,
-    limit: pageSize,
-    offset: (page - 1) * pageSize,
-  });
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const { data: stats } = useQuery(trpc.imBot.admin.getStats.queryOptions());
+  const { data: logStats } = useQuery(
+    trpc.imBot.admin.getEventLogStats.queryOptions(),
+  );
+  const { data: logs, isLoading } = useQuery(
+    trpc.imBot.admin.listEventLogs.queryOptions({
+      ...filters,
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
+    }),
+  );
 
   async function handleExport() {
     setExporting(true);
     try {
-      const data = await utils.imBot.admin.listEventLogs.fetch({
-        ...filters,
-        limit: 10000,
-        offset: 0,
-      });
+      const data = await queryClient.fetchQuery(
+        trpc.imBot.admin.listEventLogs.queryOptions({
+          ...filters,
+          limit: 10000,
+          offset: 0,
+        }),
+      );
       const blob = toExcel(data.items as LogRow[]);
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -165,19 +173,26 @@ export default function ImBotEventLogsPage() {
     }
   }
 
-  const purgeMutation = api.imBot.admin.purgeEventLogs.useMutation({
-    onSuccess: (data) => {
-      toast.success(`已清除 ${data.deleted} 条日志`);
-      setPurgeModalOpen(false);
-      setPurgeDate(null);
-      void refetch();
-      void utils.imBot.admin.getEventLogStats.invalidate();
-      void utils.imBot.admin.getStats.invalidate();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const purgeMutation = useMutation(
+    trpc.imBot.admin.purgeEventLogs.mutationOptions({
+      onSuccess: (data) => {
+        toast.success(`已清除 ${data.deleted} 条日志`);
+        setPurgeModalOpen(false);
+        setPurgeDate(null);
+        void refetch();
+        void queryClient.invalidateQueries(
+          trpc.imBot.admin.getEventLogStats.queryFilter(),
+        );
+        void queryClient.invalidateQueries(
+          trpc.imBot.admin.getStats.queryFilter(),
+        );
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
-  const refetch = utils.imBot.admin.listEventLogs.invalidate;
+  const refetch = () =>
+    queryClient.invalidateQueries(trpc.imBot.admin.listEventLogs.queryFilter());
 
   const columns: ColumnsType<LogRow> = [
     {
@@ -269,7 +284,7 @@ export default function ImBotEventLogsPage() {
     <main className="min-h-screen bg-gray-50">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="font-bold text-2xl text-gray-900">事件日志</h1>
+          <h1 className="text-2xl font-bold text-gray-900">事件日志</h1>
           <Space>
             <Button danger onClick={() => setPurgeModalOpen(true)}>
               清理日志
@@ -286,7 +301,7 @@ export default function ImBotEventLogsPage() {
           </Card>
           <Card size="small">
             <Statistic suffix="%" title="成功率" value={successRate} />
-            <div className="text-gray-400 text-xs">不计待确认</div>
+            <div className="text-xs text-gray-400">不计待确认</div>
           </Card>
           <Card size="small">
             <Statistic

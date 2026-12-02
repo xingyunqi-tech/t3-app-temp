@@ -47,8 +47,8 @@ pnpm dev
 | `pnpm dev` | 启动开发服务器 (Turbopack) |
 | `pnpm build` | 生产构建 |
 | `pnpm start` | 启动生产服务器 |
-| `pnpm check` | Biome lint 检查 |
-| `pnpm check:write` | Biome 自动修复 |
+| `pnpm lint` | Biome lint 检查 |
+| `pnpm lint:fix` | Biome 自动修复 |
 | `pnpm type-check` | TypeScript 类型检查 |
 | `pnpm test` | 运行单元测试 |
 | `pnpm test:watch` | 监听模式运行测试 |

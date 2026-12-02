@@ -1,8 +1,9 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 import { RecordListContent } from '@/modules/lucky-wheel/components/record/my-records';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 interface MyPrizesSheetProps {
   isLoggedIn: boolean;
@@ -33,18 +34,18 @@ export const MyPrizesSheet = forwardRef<
   }, [open]);
 
   // 登录后即预加载数据，打开弹窗时直接展示缓存，避免骨架闪烁
-  const { data: records, isLoading } = api.luckyWheel.record.myRecords.useQuery(
-    undefined,
-    {
+  const trpc = useTRPC();
+  const { data: records, isLoading } = useQuery(
+    trpc.luckyWheel.record.myRecords.queryOptions(undefined, {
       enabled: isLoggedIn,
-    },
+    }),
   );
 
   return (
     <>
       {/* 浮动按钮 — 竖排文字 */}
       <button
-        className="fixed top-1/2 right-0 z-40 -translate-y-1/2 rounded-l-lg px-1.5 py-3 font-semibold text-sm text-white shadow-lg transition-transform hover:translate-x-0 active:scale-95"
+        className="fixed top-1/2 right-0 z-40 -translate-y-1/2 rounded-l-lg px-1.5 py-3 text-sm font-semibold text-white shadow-lg transition-transform hover:translate-x-0 active:scale-95"
         onClick={() => setOpen(true)}
         style={{
           writingMode: 'vertical-rl',
@@ -79,7 +80,7 @@ export const MyPrizesSheet = forwardRef<
 
             {/* 标题 + 关闭按钮 */}
             <div className="flex items-center justify-between px-5 pb-3">
-              <h3 className="font-bold text-gray-900 text-lg">我的奖品</h3>
+              <h3 className="text-lg font-bold text-gray-900">我的奖品</h3>
               <button
                 aria-label="关闭"
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-500"

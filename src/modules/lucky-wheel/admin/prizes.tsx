@@ -15,6 +15,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   Alert,
   Breadcrumb,
@@ -31,7 +32,7 @@ import Link from 'next/link';
 import { use, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { PRIZE_TYPE_LABELS } from '@/modules/lucky-wheel/constants';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 type PrizeType = 'physical' | 'virtual' | 'coupon' | 'points' | 'thanks';
 
@@ -113,29 +114,37 @@ interface Props {
 export default function AdminPrizesPage({ params }: Props) {
   const { activityId } = use(params);
 
-  const { data: activities } = api.luckyWheel.admin.listActivities.useQuery();
+  const trpc = useTRPC();
+  const { data: activities } = useQuery(
+    trpc.luckyWheel.admin.listActivities.queryOptions(),
+  );
   const activityName =
     activities?.find((a) => a.id === activityId)?.name ?? '活动';
 
-  const { data: prizes, refetch } = api.luckyWheel.admin.getPrizes.useQuery({
-    activityId,
-  });
-  const batchUpsertMutation =
-    api.luckyWheel.admin.batchUpsertPrizes.useMutation({
+  const { data: prizes, refetch } = useQuery(
+    trpc.luckyWheel.admin.getPrizes.queryOptions({
+      activityId,
+    }),
+  );
+  const batchUpsertMutation = useMutation(
+    trpc.luckyWheel.admin.batchUpsertPrizes.mutationOptions({
       onSuccess: () => {
         toast.success('保存成功');
         initialized.current = false;
         void refetch();
       },
       onError: (err) => toast.error(err.message),
-    });
-  const deletePrizeMutation = api.luckyWheel.admin.deletePrize.useMutation({
-    onSuccess: () => {
-      toast.success('已删除');
-      void refetch();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+    }),
+  );
+  const deletePrizeMutation = useMutation(
+    trpc.luckyWheel.admin.deletePrize.mutationOptions({
+      onSuccess: () => {
+        toast.success('已删除');
+        void refetch();
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
   const [rows, setRows] = useState<PrizeRow[]>([]);
   const initialized = useRef(false);

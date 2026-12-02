@@ -138,7 +138,7 @@ export function PrizeModal({
             <div className="lw-prize-float relative z-1 mb-4 inline-block text-5xl">
               &#127881;
             </div>
-            <h2 className="relative z-1 mb-2 font-bold text-2xl text-gray-900">
+            <h2 className="relative z-1 mb-2 text-2xl font-bold text-gray-900">
               恭喜中奖！
             </h2>
             {prize.image ? (
@@ -160,16 +160,16 @@ export function PrizeModal({
                 />
               </div>
             ) : null}
-            <p className="relative z-1 mb-1 font-semibold text-lg text-orange-600">
+            <p className="relative z-1 mb-1 text-lg font-semibold text-orange-600">
               {prize.name}
             </p>
 
             {isPhysical ? (
-              <p className="relative z-1 mb-6 text-gray-500 text-sm">
+              <p className="relative z-1 mb-6 text-sm text-gray-500">
                 收货信息已登记，我们将联系您安排发货
               </p>
             ) : (
-              <p className="relative z-1 mb-6 text-gray-500 text-sm">
+              <p className="relative z-1 mb-6 text-sm text-gray-500">
                 {prize.type === 'virtual' && '虚拟奖品将发送至您的账户'}
                 {prize.type === 'coupon' && '优惠券已发放至您的账户'}
                 {prize.type === 'points' && '积分已发放至您的账户'}
@@ -181,8 +181,8 @@ export function PrizeModal({
             <div className="lw-prize-float mb-4 inline-block text-5xl">
               &#128591;
             </div>
-            <h2 className="mb-2 font-bold text-2xl text-gray-900">谢谢参与</h2>
-            <p className="mb-6 text-gray-500 text-sm">{encourageText}</p>
+            <h2 className="mb-2 text-2xl font-bold text-gray-900">谢谢参与</h2>
+            <p className="mb-6 text-sm text-gray-500">{encourageText}</p>
           </>
         )}
 
@@ -201,7 +201,7 @@ export function PrizeModal({
           {/* 中奖时显示"查看我的奖品"按钮 */}
           {isWin && onViewPrizes && (
             <button
-              className="w-full rounded-full border border-orange-300 bg-white px-6 py-2.5 font-medium text-orange-500 text-sm transition-transform active:scale-[0.98]"
+              className="w-full rounded-full border border-orange-300 bg-white px-6 py-2.5 text-sm font-medium text-orange-500 transition-transform active:scale-[0.98]"
               onClick={() => {
                 onClose();
                 onViewPrizes();

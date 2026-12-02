@@ -1,11 +1,12 @@
 'use client';
 
+import { useMutation } from '@tanstack/react-query';
 import { Modal, Select, Typography } from 'antd';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { getAllModules } from '@/modules/registry';
 import { useSetDefaultModuleId } from '@/shared/components/default-module-provider';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 interface Props {
   currentModuleId: string;
@@ -16,15 +17,18 @@ export function ModuleSwitcher({ currentModuleId }: Props) {
   const modules = getAllModules();
   const setContextModuleId = useSetDefaultModuleId();
 
-  const setConfig = api.sys.setConfig.useMutation({
-    onSuccess: (_, variables) => {
-      const newId = variables.value as string;
-      setContextModuleId(newId);
-      toast.success('默认首页模块已更新');
-      router.push(`/admin/${newId}`);
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const trpc = useTRPC();
+  const setConfig = useMutation(
+    trpc.sys.setConfig.mutationOptions({
+      onSuccess: (_, variables) => {
+        const newId = variables.value as string;
+        setContextModuleId(newId);
+        toast.success('默认首页模块已更新');
+        router.push(`/admin/${newId}`);
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
   const handleChange = (id: string) => {
     const moduleName = modules.find((m) => m.id === id)?.name ?? id;

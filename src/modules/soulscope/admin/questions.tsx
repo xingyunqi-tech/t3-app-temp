@@ -1,9 +1,10 @@
 'use client';
 
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Breadcrumb, Button, List, Pagination, Tag, Typography } from 'antd';
 import Link from 'next/link';
 import { use, useState } from 'react';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 const PAGE_SIZE = 50;
 
@@ -13,21 +14,27 @@ export default function AdminQuestionsPage({
   params: Promise<{ testTypeId: string }>;
 }) {
   const { testTypeId } = use(params);
-  const utils = api.useUtils();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
 
-  const { data: questions, isLoading } =
-    api.soulscope.admin.getQuestions.useQuery({
+  const { data: questions, isLoading } = useQuery(
+    trpc.soulscope.admin.getQuestions.queryOptions({
       testTypeId,
       limit: PAGE_SIZE,
       offset: (page - 1) * PAGE_SIZE,
-    });
+    }),
+  );
 
-  const generateQuestions = api.soulscope.admin.generateQuestions.useMutation({
-    onSuccess: () => {
-      void utils.soulscope.admin.getQuestions.invalidate();
-    },
-  });
+  const generateQuestions = useMutation(
+    trpc.soulscope.admin.generateQuestions.mutationOptions({
+      onSuccess: () => {
+        void queryClient.invalidateQueries(
+          trpc.soulscope.admin.getQuestions.queryFilter(),
+        );
+      },
+    }),
+  );
 
   return (
     <main style={{ minHeight: '100vh', background: '#f5f5f5' }}>

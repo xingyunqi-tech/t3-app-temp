@@ -15,6 +15,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   Button,
   Checkbox,
@@ -39,7 +40,7 @@ import {
   type BotWriteMode,
   WRITE_MODE_LABELS,
 } from '@/modules/im-bot/constants';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 // ── 拖拽行组件 ──────────────────────────────────────────
 
@@ -145,7 +146,10 @@ function parseKeywordTags(raw: string | null | undefined): string[] {
 }
 
 export default function ImBotScenesPage() {
-  const { data: scenes, refetch } = api.imBot.admin.listScenes.useQuery();
+  const trpc = useTRPC();
+  const { data: scenes, refetch } = useQuery(
+    trpc.imBot.admin.listScenes.queryOptions(),
+  );
   const [editing, setEditing] = useState<EditingScene | null>(null);
   const [localScenes, setLocalScenes] = useState<SceneRow[] | null>(null);
 
@@ -163,32 +167,40 @@ export default function ImBotScenesPage() {
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
   );
 
-  const upsertMutation = api.imBot.admin.upsertScene.useMutation({
-    onSuccess: () => {
-      toast.success('保存成功');
-      void refetch();
-      setEditing(null);
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const upsertMutation = useMutation(
+    trpc.imBot.admin.upsertScene.mutationOptions({
+      onSuccess: () => {
+        toast.success('保存成功');
+        void refetch();
+        setEditing(null);
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
-  const deleteMutation = api.imBot.admin.deleteScene.useMutation({
-    onSuccess: () => {
-      toast.success('已删除');
-      void refetch();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const deleteMutation = useMutation(
+    trpc.imBot.admin.deleteScene.mutationOptions({
+      onSuccess: () => {
+        toast.success('已删除');
+        void refetch();
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
-  const toggleMutation = api.imBot.admin.toggleScene.useMutation({
-    onSuccess: () => void refetch(),
-    onError: (err) => toast.error(err.message),
-  });
+  const toggleMutation = useMutation(
+    trpc.imBot.admin.toggleScene.mutationOptions({
+      onSuccess: () => void refetch(),
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
-  const reorderMutation = api.imBot.admin.reorderScenes.useMutation({
-    onSuccess: () => void refetch(),
-    onError: (err) => toast.error(err.message),
-  });
+  const reorderMutation = useMutation(
+    trpc.imBot.admin.reorderScenes.mutationOptions({
+      onSuccess: () => void refetch(),
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
@@ -300,7 +312,7 @@ export default function ImBotScenesPage() {
     <main className="min-h-screen bg-gray-50">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="font-bold text-2xl text-gray-900">场景管理</h1>
+          <h1 className="text-2xl font-bold text-gray-900">场景管理</h1>
           <Button onClick={() => setEditing({ ...emptyScene })} type="primary">
             新增场景
           </Button>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import type { TableProps } from 'antd';
 import {
   Breadcrumb,
@@ -19,7 +20,7 @@ import {
   PRIZE_TYPE_LABELS,
   RECORD_STATUS_LABELS,
 } from '@/modules/lucky-wheel/constants';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 const STATUS_TAG_COLORS: Record<string, string> = {
   pending: 'orange',
@@ -183,9 +184,11 @@ interface Props {
 
 export default function AdminActivityOverviewPage({ params }: Props) {
   const { activityId } = use(params);
-  const { data: stats } = api.luckyWheel.admin.stats.useQuery();
-  const { data: recordStats } =
-    api.luckyWheel.admin.activityRecordStats.useQuery({ activityId });
+  const trpc = useTRPC();
+  const { data: stats } = useQuery(trpc.luckyWheel.admin.stats.queryOptions());
+  const { data: recordStats } = useQuery(
+    trpc.luckyWheel.admin.activityRecordStats.queryOptions({ activityId }),
+  );
 
   const activityDrawStat = stats?.activityDrawStats.find(
     (a) => a.activityId === activityId,

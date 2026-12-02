@@ -1,18 +1,22 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { SkeletonBlock, SkeletonText } from '@/shared/components/skeleton';
 import { MarkdownRenderer } from '@/shared/components/ui/markdown-renderer';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 export function ReportViewer({ resultId }: { resultId: string }) {
+  const trpc = useTRPC();
   const {
     data: report,
     isLoading,
     isError,
     error,
-  } = api.soulscope.report.get.useQuery({
-    resultId,
-  });
+  } = useQuery(
+    trpc.soulscope.report.get.queryOptions({
+      resultId,
+    }),
+  );
 
   if (isLoading) {
     return (
@@ -57,7 +61,7 @@ export function ReportViewer({ resultId }: { resultId: string }) {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-6">
-        <h1 className="font-bold text-2xl text-gray-900">深度分析报告</h1>
+        <h1 className="text-2xl font-bold text-gray-900">深度分析报告</h1>
       </div>
       <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-8">
         <MarkdownRenderer content={report.content} />

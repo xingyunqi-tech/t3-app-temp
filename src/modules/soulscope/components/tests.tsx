@@ -20,7 +20,7 @@ export default function TestsPage() {
       <main className="min-h-screen bg-white">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <h1 className="font-bold text-3xl text-gray-900">全部测试</h1>
+            <h1 className="text-3xl font-bold text-gray-900">全部测试</h1>
             <p className="mt-2 text-gray-500">
               选择一项人格测试，开始探索你的内心世界
             </p>

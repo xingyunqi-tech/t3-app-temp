@@ -1,5 +1,6 @@
 'use client';
 
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   Breadcrumb,
   Button,
@@ -20,7 +21,7 @@ import { use, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import XLSX from 'xlsx-js-style';
 import { IDENTIFIER_CONFIG } from '@/modules/lucky-wheel/constants';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 interface EditingChance {
   id?: string;
@@ -36,48 +37,58 @@ interface Props {
 export default function AdminChancesPage({ params }: Props) {
   const { activityId } = use(params);
 
-  const { data: activities } = api.luckyWheel.admin.listActivities.useQuery();
+  const trpc = useTRPC();
+  const { data: activities } = useQuery(
+    trpc.luckyWheel.admin.listActivities.queryOptions(),
+  );
   const activityName =
     activities?.find((a) => a.id === activityId)?.name ?? '活动';
 
-  const { data: chances, refetch } =
-    api.luckyWheel.admin.listExtraChances.useQuery({ activityId });
+  const { data: chances, refetch } = useQuery(
+    trpc.luckyWheel.admin.listExtraChances.queryOptions({ activityId }),
+  );
 
-  const upsertMutation = api.luckyWheel.admin.upsertExtraChance.useMutation({
-    onSuccess: () => {
-      toast.success('保存成功');
-      void refetch();
-      setEditing(null);
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const upsertMutation = useMutation(
+    trpc.luckyWheel.admin.upsertExtraChance.mutationOptions({
+      onSuccess: () => {
+        toast.success('保存成功');
+        void refetch();
+        setEditing(null);
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
-  const deleteMutation = api.luckyWheel.admin.deleteExtraChance.useMutation({
-    onSuccess: () => {
-      toast.success('已删除');
-      void refetch();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const deleteMutation = useMutation(
+    trpc.luckyWheel.admin.deleteExtraChance.mutationOptions({
+      onSuccess: () => {
+        toast.success('已删除');
+        void refetch();
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
-  const batchDeleteMutation =
-    api.luckyWheel.admin.batchDeleteExtraChances.useMutation({
+  const batchDeleteMutation = useMutation(
+    trpc.luckyWheel.admin.batchDeleteExtraChances.mutationOptions({
       onSuccess: (res) => {
         toast.success(`已删除 ${res.count} 条配置`);
         setSelectedRowKeys([]);
         void refetch();
       },
       onError: (err) => toast.error(err.message),
-    });
+    }),
+  );
 
-  const batchImportMutation =
-    api.luckyWheel.admin.batchImportExtraChances.useMutation({
+  const batchImportMutation = useMutation(
+    trpc.luckyWheel.admin.batchImportExtraChances.mutationOptions({
       onSuccess: (res) => {
         toast.success(`已导入 ${res.count} 条配置`);
         void refetch();
       },
       onError: (err) => toast.error(err.message),
-    });
+    }),
+  );
 
   const [editing, setEditing] = useState<EditingChance | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);

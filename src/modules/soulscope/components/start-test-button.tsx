@@ -1,9 +1,10 @@
 'use client';
 
+import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { authClient } from '@/lib/auth-client';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 export function StartTestButton({
   testTypeId,
@@ -15,7 +16,10 @@ export function StartTestButton({
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
 
-  const startAttempt = api.soulscope.attempt.start.useMutation();
+  const trpc = useTRPC();
+  const startAttempt = useMutation(
+    trpc.soulscope.attempt.start.mutationOptions(),
+  );
 
   const handleStart = async () => {
     if (isPending) return;
@@ -34,7 +38,7 @@ export function StartTestButton({
 
   return (
     <button
-      className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 px-8 py-4 font-semibold text-lg text-white shadow-lg transition-all hover:from-purple-700 hover:to-pink-700 hover:shadow-xl disabled:opacity-50"
+      className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 px-8 py-4 text-lg font-semibold text-white shadow-lg transition-all hover:from-purple-700 hover:to-pink-700 hover:shadow-xl disabled:opacity-50"
       disabled={startAttempt.isPending || isPending}
       onClick={handleStart}
       type="button"

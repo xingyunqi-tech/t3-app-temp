@@ -1,5 +1,6 @@
 'use client';
 
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   Alert,
   Button,
@@ -19,7 +20,7 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 import {
   type BotPlatform,
   PLATFORM_LABELS,
@@ -188,9 +189,11 @@ type EditingBinding = {
 };
 
 export default function ImBotResourceBindingsPage() {
-  const { data: bindings, refetch } =
-    api.imBot.admin.listResourceBindings.useQuery();
-  const { data: scenes } = api.imBot.admin.listScenes.useQuery();
+  const trpc = useTRPC();
+  const { data: bindings, refetch } = useQuery(
+    trpc.imBot.admin.listResourceBindings.queryOptions(),
+  );
+  const { data: scenes } = useQuery(trpc.imBot.admin.listScenes.queryOptions());
   const [editing, setEditing] = useState<EditingBinding | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerFields, setPickerFields] = useState<FetchedField[]>([]);
@@ -236,72 +239,77 @@ export default function ImBotResourceBindingsPage() {
       return next;
     });
   };
-  const fetchFields = api.imBot.admin.fetchTableFields.useMutation({
-    onSuccess: (fields) => {
-      setPickerFields(fields);
-      // 已有配置按平台列名索引。**重新拉取必须是合并而不是覆盖** ——
-      // 最常见的重拉动机恰恰是"补上平台新增的选项/列"，而自动推断在几类列
-      // 上必然不如管理员手工确认的准：
-      // - 公式列（飞书 ui_type=Formula）算出来的是数字，推断只能给 text
-      // - 关联列的 linkTableId / displayField 根本推断不出来
-      // - label（群里展示用的友好名）平台侧压根没有这个概念
-      // 覆盖式生成会把这些一次性冲掉，而且冲掉了不会有任何提示。
-      const existing = readExistingMapping(editing?.fieldMappingStr);
-      const hasExisting = existing.size > 0;
+  const fetchFields = useMutation(
+    trpc.imBot.admin.fetchTableFields.mutationOptions({
+      onSuccess: (fields) => {
+        setPickerFields(fields);
+        // 已有配置按平台列名索引。**重新拉取必须是合并而不是覆盖** ——
+        // 最常见的重拉动机恰恰是"补上平台新增的选项/列"，而自动推断在几类列
+        // 上必然不如管理员手工确认的准：
+        // - 公式列（飞书 ui_type=Formula）算出来的是数字，推断只能给 text
+        // - 关联列的 linkTableId / displayField 根本推断不出来
+        // - label（群里展示用的友好名）平台侧压根没有这个概念
+        // 覆盖式生成会把这些一次性冲掉，而且冲掉了不会有任何提示。
+        const existing = readExistingMapping(editing?.fieldMappingStr);
+        const hasExisting = existing.size > 0;
 
-      const init: FieldPickerSelection = {};
-      // 已配过主标识就沿用；没有才退回"第一个文本列"的启发式
-      const keptPrimary = fields.find(
-        (f) => existing.get(f.fieldName)?.primary === true,
-      )?.fieldName;
-      const defaultPrimary =
-        keptPrimary ??
-        fields.find(
-          (f) =>
-            f.suggestedType === 'plain' && f.suggestedDisplayType === 'text',
+        const init: FieldPickerSelection = {};
+        // 已配过主标识就沿用；没有才退回"第一个文本列"的启发式
+        const keptPrimary = fields.find(
+          (f) => existing.get(f.fieldName)?.primary === true,
         )?.fieldName;
+        const defaultPrimary =
+          keptPrimary ??
+          fields.find(
+            (f) =>
+              f.suggestedType === 'plain' && f.suggestedDisplayType === 'text',
+          )?.fieldName;
 
-      for (const f of fields) {
-        const prev = existing.get(f.fieldName);
-        init[f.fieldName] = {
-          // 已有配置时，"选中"沿用原来纳管了哪些列 —— 管理员可能刻意
-          // 排除了某些列（比如敏感列），重拉不该把它们悄悄加回来
-          selected: hasExisting ? !!prev : true,
-          type: prev?.type ?? f.suggestedType,
-          sensitive: prev?.sensitive ?? SENSITIVE_KEY_PATTERN.test(f.fieldName),
-          displayType: prev?.displayType ?? f.suggestedDisplayType,
-          primary: f.fieldName === defaultPrimary,
-          label: prev?.label,
-          // 沿用原来的逻辑键：uniqueKey / 回复模板 / prompt 都按它引用这一列
-          logicalKey: prev?.logicalKey,
-          linkTableId: prev?.linkTableId,
-          displayField: prev?.displayField,
-        };
-      }
-      setPickerSelection(init);
-      setPickerOpen(true);
-      const added = fields.filter(
-        (f) => hasExisting && !existing.has(f.fieldName),
-      );
-      if (added.length > 0) {
-        toast.info(
-          `平台上有 ${added.length} 个新列未纳管：${added
-            .map((f) => f.fieldName)
-            .join('、')}（需要的话请勾选）`,
+        for (const f of fields) {
+          const prev = existing.get(f.fieldName);
+          init[f.fieldName] = {
+            // 已有配置时，"选中"沿用原来纳管了哪些列 —— 管理员可能刻意
+            // 排除了某些列（比如敏感列），重拉不该把它们悄悄加回来
+            selected: hasExisting ? !!prev : true,
+            type: prev?.type ?? f.suggestedType,
+            sensitive:
+              prev?.sensitive ?? SENSITIVE_KEY_PATTERN.test(f.fieldName),
+            displayType: prev?.displayType ?? f.suggestedDisplayType,
+            primary: f.fieldName === defaultPrimary,
+            label: prev?.label,
+            // 沿用原来的逻辑键：uniqueKey / 回复模板 / prompt 都按它引用这一列
+            logicalKey: prev?.logicalKey,
+            linkTableId: prev?.linkTableId,
+            displayField: prev?.displayField,
+          };
+        }
+        setPickerSelection(init);
+        setPickerOpen(true);
+        const added = fields.filter(
+          (f) => hasExisting && !existing.has(f.fieldName),
         );
-      }
-    },
-    onError: (err) => toast.error(`拉取字段失败：${err.message}`),
-  });
+        if (added.length > 0) {
+          toast.info(
+            `平台上有 ${added.length} 个新列未纳管：${added
+              .map((f) => f.fieldName)
+              .join('、')}（需要的话请勾选）`,
+          );
+        }
+      },
+      onError: (err) => toast.error(`拉取字段失败：${err.message}`),
+    }),
+  );
 
-  const upsertMutation = api.imBot.admin.upsertResourceBinding.useMutation({
-    onSuccess: () => {
-      toast.success('保存成功');
-      void refetch();
-      setEditing(null);
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const upsertMutation = useMutation(
+    trpc.imBot.admin.upsertResourceBinding.mutationOptions({
+      onSuccess: () => {
+        toast.success('保存成功');
+        void refetch();
+        setEditing(null);
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
   /**
    * 字段漂移检测。
@@ -312,31 +320,35 @@ export default function ImBotResourceBindingsPage() {
    * 改列名是写入报 InvalidFieldName，加选项是 LLM 挑一个不存在的值。
    */
   const [driftReport, setDriftReport] = useState<DriftRow[] | null>(null);
-  const checkDrift = api.imBot.admin.checkResourceBindingDrift.useMutation({
-    onSuccess: (rows) => {
-      setDriftReport(rows);
-      const dirty = rows.filter(
-        (r) =>
-          r.missingOnPlatform.length > 0 ||
-          r.newOnPlatform.length > 0 ||
-          r.staleOptions.length > 0,
-      );
-      if (dirty.length === 0) {
-        toast.success('所有绑定与飞书上的字段一致');
-      } else {
-        toast.warning(`${dirty.length} 个绑定与飞书字段不一致，见下方明细`);
-      }
-    },
-    onError: (err) => toast.error(`检测失败：${err.message}`),
-  });
+  const checkDrift = useMutation(
+    trpc.imBot.admin.checkResourceBindingDrift.mutationOptions({
+      onSuccess: (rows) => {
+        setDriftReport(rows);
+        const dirty = rows.filter(
+          (r) =>
+            r.missingOnPlatform.length > 0 ||
+            r.newOnPlatform.length > 0 ||
+            r.staleOptions.length > 0,
+        );
+        if (dirty.length === 0) {
+          toast.success('所有绑定与飞书上的字段一致');
+        } else {
+          toast.warning(`${dirty.length} 个绑定与飞书字段不一致，见下方明细`);
+        }
+      },
+      onError: (err) => toast.error(`检测失败：${err.message}`),
+    }),
+  );
 
-  const deleteMutation = api.imBot.admin.deleteResourceBinding.useMutation({
-    onSuccess: () => {
-      toast.success('已删除');
-      void refetch();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const deleteMutation = useMutation(
+    trpc.imBot.admin.deleteResourceBinding.mutationOptions({
+      onSuccess: () => {
+        toast.success('已删除');
+        void refetch();
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
   /** 当前编辑中的 fieldMapping 已经纳管了哪些平台列 —— 用来标出"新列" */
   const managedNames = new Set(
@@ -445,7 +457,7 @@ export default function ImBotResourceBindingsPage() {
             justifyContent: 'space-between',
           }}
         >
-          <h1 className="font-bold text-2xl text-gray-900">资源绑定</h1>
+          <h1 className="text-2xl font-bold text-gray-900">资源绑定</h1>
           <Button
             onClick={() =>
               setEditing({

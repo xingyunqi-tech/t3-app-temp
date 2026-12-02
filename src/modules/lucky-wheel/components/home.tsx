@@ -26,7 +26,7 @@ export default async function LuckyWheelHome() {
         {/* Hero */}
         <section className="bg-gradient-to-br from-orange-500 via-red-500 to-pink-500 px-4 py-20 text-white">
           <div className="mx-auto max-w-4xl text-center">
-            <h1 className="mb-4 font-bold text-4xl tracking-tight sm:text-5xl">
+            <h1 className="mb-4 text-4xl font-bold tracking-tight sm:text-5xl">
               {MODULE_NAME}
             </h1>
             <p className="mb-8 text-lg text-orange-100">
@@ -44,7 +44,7 @@ export default async function LuckyWheelHome() {
         {/* Activity List */}
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <h2 className="font-bold text-2xl text-gray-900">进行中的活动</h2>
+            <h2 className="text-2xl font-bold text-gray-900">进行中的活动</h2>
           </div>
           <Suspense fallback={<SkeletonCardGrid count={3} />}>
             <ActiveActivities />

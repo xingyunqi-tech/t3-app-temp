@@ -1,9 +1,10 @@
 'use client';
 
 import { LuckyWheel } from '@lucky-canvas/react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 import { PrizeModal } from './prize-modal';
 
 export interface Prize {
@@ -51,12 +52,17 @@ export function WheelContainer({
   // API 出错时记录错误信息，轮盘停转后弹 Modal 展示
   const [drawError, setDrawError] = useState<string | null>(null);
 
-  const drawMutation = api.luckyWheel.draw.execute.useMutation();
-  const utils = api.useUtils();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const drawMutation = useMutation(
+    trpc.luckyWheel.draw.execute.mutationOptions(),
+  );
 
-  const { data: drawsData } = api.luckyWheel.draw.getRemainingDraws.useQuery(
-    { activityId },
-    { enabled: isLoggedIn },
+  const { data: drawsData } = useQuery(
+    trpc.luckyWheel.draw.getRemainingDraws.queryOptions(
+      { activityId },
+      { enabled: isLoggedIn },
+    ),
   );
 
   // Responsive sizing via ResizeObserver
@@ -202,15 +208,19 @@ export function WheelContainer({
     setSpinning(false);
     spinningRef.current = false;
     // Refresh remaining draws count + my records after each draw
-    void utils.luckyWheel.draw.getRemainingDraws.invalidate();
-    void utils.luckyWheel.record.myRecords.invalidate();
+    void queryClient.invalidateQueries(
+      trpc.luckyWheel.draw.getRemainingDraws.queryFilter(),
+    );
+    void queryClient.invalidateQueries(
+      trpc.luckyWheel.record.myRecords.queryFilter(),
+    );
     if (drawError) {
       toast.error(drawError);
       setDrawError(null);
     } else if (result) {
       setModalOpen(true);
     }
-  }, [result, drawError, utils]);
+  }, [result, drawError, queryClient, trpc]);
 
   const handleModalClose = useCallback(() => {
     setModalOpen(false);
@@ -247,7 +257,7 @@ export function WheelContainer({
           }}
         >
           剩余抽奖次数：
-          <span className="font-extrabold text-base text-yellow-200">
+          <span className="text-base font-extrabold text-yellow-200">
             {drawsData?.remaining ?? 0}
           </span>
         </div>

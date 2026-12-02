@@ -14,12 +14,12 @@ export default function RecordsPage() {
         <div className="mx-auto max-w-2xl px-4 py-12">
           <div className="mb-8">
             <Link
-              className="text-orange-600 text-sm hover:text-orange-700"
+              className="text-sm text-orange-600 hover:text-orange-700"
               href="/lucky-wheel"
             >
               &larr; 返回大转盘
             </Link>
-            <h1 className="mt-2 font-bold text-3xl text-gray-900">
+            <h1 className="mt-2 text-3xl font-bold text-gray-900">
               我的抽奖记录
             </h1>
           </div>

@@ -1,10 +1,11 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import type { TableProps } from 'antd';
 import { Breadcrumb, Table, Tag } from 'antd';
 import Link from 'next/link';
 import { MODULE_NAME } from '@/modules/soulscope/constants';
-import { api, type RouterOutputs } from '@/trpc/react';
+import { type RouterOutputs, useTRPC } from '@/trpc/react';
 
 type TestItem = RouterOutputs['soulscope']['test']['list'][number];
 
@@ -43,7 +44,10 @@ const columns: TableProps<TestItem>['columns'] = [
 ];
 
 export default function AdminTestsPage() {
-  const { data: tests, isLoading } = api.soulscope.test.list.useQuery();
+  const trpc = useTRPC();
+  const { data: tests, isLoading } = useQuery(
+    trpc.soulscope.test.list.queryOptions(),
+  );
 
   return (
     <main style={{ minHeight: '100vh', background: '#f5f5f5' }}>

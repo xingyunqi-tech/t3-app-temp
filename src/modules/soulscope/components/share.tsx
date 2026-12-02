@@ -47,7 +47,7 @@ export default async function SharePage({
     <main className="min-h-screen bg-white">
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-6 text-center">
-          <p className="text-gray-500 text-sm">{MODULE_NAME} 人格测试结果</p>
+          <p className="text-sm text-gray-500">{MODULE_NAME} 人格测试结果</p>
         </div>
 
         <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-8">

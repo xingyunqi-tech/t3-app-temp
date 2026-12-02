@@ -1,10 +1,11 @@
 'use client';
 
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Lock, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 interface UnlockReportCtaProps {
   resultId: string;
@@ -22,10 +23,17 @@ export function UnlockReportCta({
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
-  const createOrder = api.soulscope.order.create.useMutation();
-  const simulatePayment = api.soulscope.order.simulatePayment.useMutation();
-  const generateReport = api.soulscope.report.generate.useMutation();
-  const utils = api.useUtils();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const createOrder = useMutation(
+    trpc.soulscope.order.create.mutationOptions(),
+  );
+  const simulatePayment = useMutation(
+    trpc.soulscope.order.simulatePayment.mutationOptions(),
+  );
+  const generateReport = useMutation(
+    trpc.soulscope.report.generate.mutationOptions(),
+  );
 
   if (hasReport) {
     return (
@@ -53,9 +61,11 @@ export function UnlockReportCta({
         id: toastId,
       });
 
-      const { status } = await utils.soulscope.report.status.fetch({
-        resultId,
-      });
+      const { status } = await queryClient.fetchQuery(
+        trpc.soulscope.report.status.queryOptions({
+          resultId,
+        }),
+      );
       if (status === 'completed') {
         toast.dismiss(toastId);
         toast.success('报告生成完成！');
@@ -99,11 +109,11 @@ export function UnlockReportCta({
   };
 
   return (
-    <div className="rounded-2xl border-2 border-purple-200 border-dashed bg-purple-50/50 p-6 text-center">
-      <h3 className="mb-2 font-semibold text-gray-900 text-lg">
+    <div className="rounded-2xl border-2 border-dashed border-purple-200 bg-purple-50/50 p-6 text-center">
+      <h3 className="mb-2 text-lg font-semibold text-gray-900">
         解锁深度分析报告
       </h3>
-      <p className="mb-4 text-gray-500 text-sm">
+      <p className="mb-4 text-sm text-gray-500">
         专业心理咨询师为你量身定制的深度人格分析，包含个性化建议
       </p>
       <button

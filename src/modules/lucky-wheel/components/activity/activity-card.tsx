@@ -32,22 +32,22 @@ export function ActivityCard({ activity }: ActivityCardProps) {
       )}
       <div className="p-5">
         <div className="mb-2 flex items-center gap-2">
-          <h3 className="font-semibold text-gray-900 text-lg">
+          <h3 className="text-lg font-semibold text-gray-900">
             {activity.name}
           </h3>
           {isEnded && (
-            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-gray-500 text-xs">
+            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
               已结束
             </span>
           )}
         </div>
         {activity.description && (
-          <p className="line-clamp-2 text-gray-500 text-sm">
+          <p className="line-clamp-2 text-sm text-gray-500">
             {activity.description}
           </p>
         )}
         {(activity.startAt ?? activity.endAt) && (
-          <p className="mt-3 text-gray-400 text-xs">
+          <p className="mt-3 text-xs text-gray-400">
             {activity.startAt &&
               new Date(activity.startAt).toLocaleDateString()}
             {activity.startAt && activity.endAt && ' — '}

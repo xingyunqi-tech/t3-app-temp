@@ -1701,7 +1701,7 @@ export class Dispatcher {
 
     // 复用挂起时记录的 alias，确认阶段不会漂到别的资源上
     const binding = this.config.getBinding(action.sceneId, action.bindingAlias);
-    if (!binding || binding.kind !== 'table') {
+    if (binding?.kind !== 'table') {
       // 表格映射在 PendingAction 窗口内被管理员删除：主动清掉 pending 并提示，
       // 避免用户卡在等待态直到 TTL 超时（60s 内所有消息都被拦截）
       await this.pending.delete(pendingKeyOf(msg));

@@ -9,7 +9,7 @@ export function ProgressBar({
 
   return (
     <div className="w-full">
-      <div className="mb-1 flex items-center justify-between text-gray-400 text-xs">
+      <div className="mb-1 flex items-center justify-between text-xs text-gray-400">
         <span>进度</span>
         <span>{percentage}%</span>
       </div>

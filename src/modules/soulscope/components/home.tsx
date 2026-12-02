@@ -17,7 +17,7 @@ export default async function SoulscopeHome() {
         {/* Hero Section */}
         <section className="bg-gradient-to-br from-purple-600 via-purple-700 to-pink-600 px-4 py-20 text-white">
           <div className="mx-auto max-w-4xl text-center">
-            <h1 className="mb-4 font-bold text-4xl tracking-tight sm:text-5xl">
+            <h1 className="mb-4 text-4xl font-bold tracking-tight sm:text-5xl">
               探索你的内心世界
             </h1>
             <p className="mb-8 text-lg text-purple-100">
@@ -35,9 +35,9 @@ export default async function SoulscopeHome() {
         {/* Featured Tests */}
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="mb-8 flex items-center justify-between">
-            <h2 className="font-bold text-2xl text-gray-900">热门测试</h2>
+            <h2 className="text-2xl font-bold text-gray-900">热门测试</h2>
             <Link
-              className="font-medium text-purple-600 text-sm hover:text-purple-700"
+              className="text-sm font-medium text-purple-600 hover:text-purple-700"
               href="/soulscope/tests"
             >
               查看全部 &rarr;
@@ -51,7 +51,7 @@ export default async function SoulscopeHome() {
         {/* How It Works */}
         <section className="bg-gray-50 px-4 py-16">
           <div className="mx-auto max-w-4xl">
-            <h2 className="mb-12 text-center font-bold text-2xl text-gray-900">
+            <h2 className="mb-12 text-center text-2xl font-bold text-gray-900">
               三步探索自我
             </h2>
             <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
@@ -60,7 +60,7 @@ export default async function SoulscopeHome() {
                   <MousePointerClick className="h-6 w-6" />
                 </div>
                 <h3 className="mb-2 font-semibold text-gray-900">选择测试</h3>
-                <p className="text-gray-500 text-sm">
+                <p className="text-sm text-gray-500">
                   从MBTI、九型人格等10种测试中选择你感兴趣的
                 </p>
               </div>
@@ -69,7 +69,7 @@ export default async function SoulscopeHome() {
                   <PenLine className="h-6 w-6" />
                 </div>
                 <h3 className="mb-2 font-semibold text-gray-900">完成答题</h3>
-                <p className="text-gray-500 text-sm">
+                <p className="text-sm text-gray-500">
                   轻松作答，即刻获取免费结果摘要和维度分析
                 </p>
               </div>
@@ -80,7 +80,7 @@ export default async function SoulscopeHome() {
                 <h3 className="mb-2 font-semibold text-gray-900">
                   专家深度报告
                 </h3>
-                <p className="text-gray-500 text-sm">
+                <p className="text-sm text-gray-500">
                   付费解锁专家为你定制的深度分析报告
                 </p>
               </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { TableProps } from 'antd';
 import {
   Breadcrumb,
@@ -29,7 +30,7 @@ import {
   readUserInfoContact,
   type WheelUserInfo,
 } from '@/modules/lucky-wheel/schema';
-import { api, type RouterOutputs } from '@/trpc/react';
+import { type RouterOutputs, useTRPC } from '@/trpc/react';
 
 type Filters = {
   activityId: string;
@@ -172,63 +173,73 @@ export default function AdminRecordsPage() {
   const [exporting, setExporting] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
 
-  const { data: activities } = api.luckyWheel.admin.listActivities.useQuery();
-  const utils = api.useUtils();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const { data: activities } = useQuery(
+    trpc.luckyWheel.admin.listActivities.queryOptions(),
+  );
 
   const hasActivity = !!filters.activityId;
   const queryInput = { ...buildFilterInput(filters), limit, offset };
 
-  const { data, refetch } = api.luckyWheel.admin.getRecords.useQuery(
-    queryInput,
-    {
+  const { data, refetch } = useQuery(
+    trpc.luckyWheel.admin.getRecords.queryOptions(queryInput, {
       enabled: hasActivity,
-    },
+    }),
   );
 
-  const updateMutation = api.luckyWheel.admin.updateRecordStatus.useMutation({
-    onSuccess: () => {
-      toast.success('状态已更新');
-      void refetch();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const updateMutation = useMutation(
+    trpc.luckyWheel.admin.updateRecordStatus.mutationOptions({
+      onSuccess: () => {
+        toast.success('状态已更新');
+        void refetch();
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
-  const deleteRecordMutation = api.luckyWheel.admin.deleteRecord.useMutation({
-    onSuccess: () => {
-      toast.success('已删除');
-      void refetch();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const deleteRecordMutation = useMutation(
+    trpc.luckyWheel.admin.deleteRecord.mutationOptions({
+      onSuccess: () => {
+        toast.success('已删除');
+        void refetch();
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
-  const batchDeleteMutation =
-    api.luckyWheel.admin.batchDeleteRecords.useMutation({
+  const batchDeleteMutation = useMutation(
+    trpc.luckyWheel.admin.batchDeleteRecords.mutationOptions({
       onSuccess: (res) => {
         toast.success(`已删除 ${res.count} 条记录`);
         setSelectedRowKeys([]);
         void refetch();
       },
       onError: (err) => toast.error(err.message),
-    });
+    }),
+  );
 
-  const batchUpdateStatusMutation =
-    api.luckyWheel.admin.batchUpdateRecordStatus.useMutation({
+  const batchUpdateStatusMutation = useMutation(
+    trpc.luckyWheel.admin.batchUpdateRecordStatus.mutationOptions({
       onSuccess: (res) => {
         toast.success(`已更新 ${res.count} 条记录状态`);
         setSelectedRowKeys([]);
         void refetch();
       },
       onError: (err) => toast.error(err.message),
-    });
+    }),
+  );
 
-  const clearMutation = api.luckyWheel.admin.clearRecords.useMutation({
-    onSuccess: () => {
-      toast.success('已清除所有数据');
-      setSelectedRowKeys([]);
-      void refetch();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const clearMutation = useMutation(
+    trpc.luckyWheel.admin.clearRecords.mutationOptions({
+      onSuccess: () => {
+        toast.success('已清除所有数据');
+        setSelectedRowKeys([]);
+        void refetch();
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
   const currentPage = Math.floor(offset / limit) + 1;
 
@@ -284,8 +295,10 @@ export default function AdminRecordsPage() {
   async function handleExport() {
     setExporting(true);
     try {
-      const records = await utils.luckyWheel.admin.exportRecords.fetch(
-        buildFilterInput(filters),
+      const records = await queryClient.fetchQuery(
+        trpc.luckyWheel.admin.exportRecords.queryOptions(
+          buildFilterInput(filters),
+        ),
       );
       const blob = toExcel(records);
       const url = URL.createObjectURL(blob);

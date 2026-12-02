@@ -1,11 +1,12 @@
 'use client';
 
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { SkeletonBlock } from '@/shared/components/skeleton';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 import { ProgressBar } from './progress-bar';
 import { QuestionCard } from './question-card';
 
@@ -20,16 +21,23 @@ export function TestContainer({ attemptId }: TestContainerProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const autoAdvanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const trpc = useTRPC();
   const {
     data: questions,
     isLoading,
     isError,
-  } = api.soulscope.attempt.getQuestions.useQuery({
-    attemptId,
-  });
+  } = useQuery(
+    trpc.soulscope.attempt.getQuestions.queryOptions({
+      attemptId,
+    }),
+  );
 
-  const submitBatch = api.soulscope.attempt.submitBatch.useMutation();
-  const complete = api.soulscope.attempt.complete.useMutation();
+  const submitBatch = useMutation(
+    trpc.soulscope.attempt.submitBatch.mutationOptions(),
+  );
+  const complete = useMutation(
+    trpc.soulscope.attempt.complete.mutationOptions(),
+  );
 
   // Clear auto-advance timer on unmount
   useEffect(() => {
@@ -144,7 +152,7 @@ export function TestContainer({ attemptId }: TestContainerProps) {
       <div className="flex min-h-[400px] flex-col items-center justify-center gap-4">
         <p className="text-gray-500">加载题目失败，请刷新页面重试</p>
         <button
-          className="rounded-lg border border-gray-300 px-4 py-2 text-gray-600 text-sm transition-colors hover:bg-gray-50"
+          className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-600 transition-colors hover:bg-gray-50"
           onClick={() => router.back()}
           type="button"
         >
@@ -180,7 +188,7 @@ export function TestContainer({ attemptId }: TestContainerProps) {
 
       <div className="mx-auto mt-8 flex max-w-2xl items-center justify-between">
         <button
-          className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-gray-500 text-sm transition-colors hover:bg-gray-100 disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm text-gray-500 transition-colors hover:bg-gray-100 disabled:opacity-50"
           disabled={currentIndex === 0}
           onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
           type="button"
@@ -191,7 +199,7 @@ export function TestContainer({ attemptId }: TestContainerProps) {
 
         {currentIndex < questions.length - 1 ? (
           <button
-            className="flex items-center gap-1.5 rounded-lg bg-purple-600 px-6 py-2 font-medium text-sm text-white transition-colors hover:bg-purple-700 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-lg bg-purple-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-purple-700 disabled:opacity-50"
             disabled={!answers[currentQuestion.id]}
             onClick={() => setCurrentIndex((prev) => prev + 1)}
             type="button"
@@ -201,7 +209,7 @@ export function TestContainer({ attemptId }: TestContainerProps) {
           </button>
         ) : (
           <button
-            className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 px-6 py-2 font-medium text-sm text-white transition-colors hover:from-purple-700 hover:to-pink-700 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:from-purple-700 hover:to-pink-700 disabled:opacity-50"
             disabled={!allAnswered || isSubmitting}
             onClick={handleComplete}
             type="button"

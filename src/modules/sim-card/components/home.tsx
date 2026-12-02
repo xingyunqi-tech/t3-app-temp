@@ -1,7 +1,7 @@
 'use client';
 
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-
 import { openLink } from '@/lib/dingtalk-utils';
 import {
   SimCardHomeSkeleton,
@@ -10,7 +10,7 @@ import {
 import { SimCardPackageCard } from '@/modules/sim-card/components/package-card';
 import { MODULE_NAME, USER_INFO_FIELDS } from '@/modules/sim-card/constants';
 import { SkeletonBlock } from '@/shared/components/skeleton';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 interface DingtalkUserInfo {
   name: string;
@@ -30,14 +30,20 @@ export default function SimCardHome() {
   // 存储最新可用的 authCode（用于埋点）
   const authCodeRef = useRef('');
 
-  const { data: packages, isLoading: packagesLoading } =
-    api.simCard.list.useQuery();
-  const { data: bannerUrl } = api.simCard.bannerUrl.useQuery();
-  const { data: visibleFields } = api.simCard.visibleFields.useQuery();
+  const trpc = useTRPC();
+  const { data: packages, isLoading: packagesLoading } = useQuery(
+    trpc.simCard.list.queryOptions(),
+  );
+  const { data: bannerUrl } = useQuery(trpc.simCard.bannerUrl.queryOptions());
+  const { data: visibleFields } = useQuery(
+    trpc.simCard.visibleFields.queryOptions(),
+  );
 
-  const trackClickMutation = api.simCard.trackClick.useMutation({
-    onError: (err) => console.warn('埋点记录失败:', err.message),
-  });
+  const trackClickMutation = useMutation(
+    trpc.simCard.trackClick.mutationOptions({
+      onError: (err) => console.warn('埋点记录失败:', err.message),
+    }),
+  );
 
   // 钉钉免登获取用户信息
   useEffect(() => {
@@ -185,8 +191,8 @@ export default function SimCardHome() {
                     className="flex items-center justify-between"
                     key={field.key}
                   >
-                    <span className="text-gray-500 text-sm">{field.label}</span>
-                    <span className="font-medium text-gray-800 text-sm">
+                    <span className="text-sm text-gray-500">{field.label}</span>
+                    <span className="text-sm font-medium text-gray-800">
                       {value}
                     </span>
                   </div>

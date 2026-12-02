@@ -1,5 +1,6 @@
 'use client';
 
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   Button,
   DatePicker,
@@ -18,7 +19,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { RichTextEditor } from '@/shared/components/form/rich-text-editor';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 type EditingActivity = {
   id?: string;
@@ -41,37 +42,47 @@ type ActivityRow = {
 };
 
 export default function AdminLuckyWheelPage() {
-  const { data: activities, refetch } =
-    api.luckyWheel.admin.listActivities.useQuery();
-  const upsertMutation = api.luckyWheel.admin.upsertActivity.useMutation({
-    onSuccess: () => {
-      toast.success('保存成功');
-      void refetch();
-      setEditing(null);
-    },
-    onError: (err) => toast.error(err.message),
-  });
-  const deleteMutation = api.luckyWheel.admin.deleteActivity.useMutation({
-    onSuccess: () => {
-      toast.success('已下架');
-      void refetch();
-    },
-    onError: (err) => toast.error(err.message),
-  });
-  const activateMutation = api.luckyWheel.admin.activateActivity.useMutation({
-    onSuccess: () => {
-      toast.success('已上架');
-      void refetch();
-    },
-    onError: (err) => toast.error(err.message),
-  });
-  const removeMutation = api.luckyWheel.admin.removeActivity.useMutation({
-    onSuccess: () => {
-      toast.success('已删除');
-      void refetch();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const trpc = useTRPC();
+  const { data: activities, refetch } = useQuery(
+    trpc.luckyWheel.admin.listActivities.queryOptions(),
+  );
+  const upsertMutation = useMutation(
+    trpc.luckyWheel.admin.upsertActivity.mutationOptions({
+      onSuccess: () => {
+        toast.success('保存成功');
+        void refetch();
+        setEditing(null);
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
+  const deleteMutation = useMutation(
+    trpc.luckyWheel.admin.deleteActivity.mutationOptions({
+      onSuccess: () => {
+        toast.success('已下架');
+        void refetch();
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
+  const activateMutation = useMutation(
+    trpc.luckyWheel.admin.activateActivity.mutationOptions({
+      onSuccess: () => {
+        toast.success('已上架');
+        void refetch();
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
+  const removeMutation = useMutation(
+    trpc.luckyWheel.admin.removeActivity.mutationOptions({
+      onSuccess: () => {
+        toast.success('已删除');
+        void refetch();
+      },
+      onError: (err) => toast.error(err.message),
+    }),
+  );
 
   const [editing, setEditing] = useState<EditingActivity | null>(null);
 
@@ -204,7 +215,7 @@ export default function AdminLuckyWheelPage() {
       <main className="min-h-screen bg-gray-50">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="mb-6 flex items-center justify-between">
-            <h1 className="font-bold text-2xl text-gray-900">大转盘管理</h1>
+            <h1 className="text-2xl font-bold text-gray-900">大转盘管理</h1>
             <Button
               onClick={() =>
                 setEditing({

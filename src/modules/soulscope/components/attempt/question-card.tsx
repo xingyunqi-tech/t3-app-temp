@@ -26,12 +26,12 @@ export function QuestionCard({
 }: QuestionCardProps) {
   return (
     <div className="mx-auto max-w-2xl">
-      <div className="mb-6 text-gray-400 text-sm">
+      <div className="mb-6 text-sm text-gray-400">
         第 {questionIndex + 1} / {totalQuestions} 题
       </div>
-      <h2 className="mb-3 font-semibold text-gray-900 text-xl">{text}</h2>
+      <h2 className="mb-3 text-xl font-semibold text-gray-900">{text}</h2>
       {description && (
-        <p className="mb-6 text-gray-500 text-sm">{description}</p>
+        <p className="mb-6 text-sm text-gray-500">{description}</p>
       )}
       <div className="space-y-3">
         {options.map((option) => (

@@ -1,5 +1,6 @@
 'use client';
 
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { TableProps } from 'antd';
 import {
   Breadcrumb,
@@ -23,7 +24,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import XLSX from 'xlsx-js-style';
 import { ACTION_LABELS } from '@/server/api/audit-action-labels';
-import { api, type RouterOutputs } from '@/trpc/react';
+import { type RouterOutputs, useTRPC } from '@/trpc/react';
 
 type AuditLog = RouterOutputs['sys']['listAuditLogs']['logs'][number];
 
@@ -62,47 +63,66 @@ export default function AuditLogsPage() {
   const [purgeModalOpen, setPurgeModalOpen] = useState(false);
   const [purgeDays, setPurgeDays] = useState(90);
 
-  const { data, isLoading } = api.sys.listAuditLogs.useQuery({
-    page: filters.page,
-    pageSize: filters.pageSize,
-    startDate: filters.startDate || undefined,
-    endDate: filters.endDate || undefined,
-    action: filters.action || undefined,
-    userEmail: filters.userEmail || undefined,
-  });
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const { data, isLoading } = useQuery(
+    trpc.sys.listAuditLogs.queryOptions({
+      page: filters.page,
+      pageSize: filters.pageSize,
+      startDate: filters.startDate || undefined,
+      endDate: filters.endDate || undefined,
+      action: filters.action || undefined,
+      userEmail: filters.userEmail || undefined,
+    }),
+  );
 
   // 日志统计
-  const { data: stats } = api.sys.getAuditLogStats.useQuery();
-  const utils = api.useUtils();
+  const { data: stats } = useQuery(trpc.sys.getAuditLogStats.queryOptions());
 
   // 动态获取操作类型列表
-  const { data: actionOptions } = api.sys.listDistinctActions.useQuery();
+  const { data: actionOptions } = useQuery(
+    trpc.sys.listDistinctActions.queryOptions(),
+  );
 
   // 保留策略配置
-  const { data: retentionConfig } = api.sys.getConfig.useQuery({
-    key: 'audit.retentionDays',
-  });
-  const { data: autoCleanupConfig } = api.sys.getConfig.useQuery({
-    key: 'audit.autoCleanupEnabled',
-  });
-  const setConfigMutation = api.sys.setConfig.useMutation({
-    onSuccess: () => {
-      void utils.sys.getConfig.invalidate();
-      toast.success('配置已保存');
-    },
-  });
+  const { data: retentionConfig } = useQuery(
+    trpc.sys.getConfig.queryOptions({
+      key: 'audit.retentionDays',
+    }),
+  );
+  const { data: autoCleanupConfig } = useQuery(
+    trpc.sys.getConfig.queryOptions({
+      key: 'audit.autoCleanupEnabled',
+    }),
+  );
+  const setConfigMutation = useMutation(
+    trpc.sys.setConfig.mutationOptions({
+      onSuccess: () => {
+        void queryClient.invalidateQueries(trpc.sys.getConfig.queryFilter());
+        toast.success('配置已保存');
+      },
+    }),
+  );
 
   // 手动清理
-  const purgeMutation = api.sys.purgeAuditLogs.useMutation({
-    onSuccess: (result) => {
-      toast.success(`已清理 ${result.deleted} 条日志`);
-      setPurgeModalOpen(false);
-      void utils.sys.listAuditLogs.invalidate();
-      void utils.sys.getAuditLogStats.invalidate();
-      void utils.sys.listDistinctActions.invalidate();
-    },
-    onError: () => toast.error('清理失败'),
-  });
+  const purgeMutation = useMutation(
+    trpc.sys.purgeAuditLogs.mutationOptions({
+      onSuccess: (result) => {
+        toast.success(`已清理 ${result.deleted} 条日志`);
+        setPurgeModalOpen(false);
+        void queryClient.invalidateQueries(
+          trpc.sys.listAuditLogs.queryFilter(),
+        );
+        void queryClient.invalidateQueries(
+          trpc.sys.getAuditLogStats.queryFilter(),
+        );
+        void queryClient.invalidateQueries(
+          trpc.sys.listDistinctActions.queryFilter(),
+        );
+      },
+      onError: () => toast.error('清理失败'),
+    }),
+  );
 
   function handlePurge() {
     const beforeDate = new Date();
@@ -111,14 +131,16 @@ export default function AuditLogsPage() {
   }
 
   // 导出查询（按需触发）
-  const exportQuery = api.sys.exportAuditLogs.useQuery(
-    {
-      startDate: filters.startDate || undefined,
-      endDate: filters.endDate || undefined,
-      action: filters.action || undefined,
-      userEmail: filters.userEmail || undefined,
-    },
-    { enabled: false },
+  const exportQuery = useQuery(
+    trpc.sys.exportAuditLogs.queryOptions(
+      {
+        startDate: filters.startDate || undefined,
+        endDate: filters.endDate || undefined,
+        action: filters.action || undefined,
+        userEmail: filters.userEmail || undefined,
+      },
+      { enabled: false },
+    ),
   );
 
   async function handleExport() {

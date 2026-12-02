@@ -312,10 +312,10 @@ export function UserInfoModal({
         }}
       >
         <div className="p-8">
-          <h2 className="mb-1 text-center font-bold text-gray-900 text-xl">
+          <h2 className="mb-1 text-center text-xl font-bold text-gray-900">
             参与抽奖
           </h2>
-          <p className="mb-6 text-center text-gray-500 text-sm">
+          <p className="mb-6 text-center text-sm text-gray-500">
             {showSimpleForm
               ? '请填写收货信息以便寄送奖品'
               : step === 'info'
@@ -324,13 +324,13 @@ export function UserInfoModal({
           </p>
 
           {fallbackHint && (
-            <p className="-mt-4 mb-4 text-center text-gray-400 text-xs">
+            <p className="-mt-4 mb-4 text-center text-xs text-gray-400">
               {fallbackHint}
             </p>
           )}
 
           {error && (
-            <div className="mb-4 rounded-lg bg-red-50 p-3 text-center text-red-600 text-sm">
+            <div className="mb-4 rounded-lg bg-red-50 p-3 text-center text-sm text-red-600">
               {error}
             </div>
           )}
@@ -338,7 +338,7 @@ export function UserInfoModal({
           {showSimpleForm ? (
             <form className="space-y-3" onSubmit={handleSaveAddress}>
               <input
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-400/20"
+                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20 focus:outline-none"
                 onChange={(e) => setName(e.target.value)}
                 placeholder="姓名"
                 required
@@ -347,7 +347,7 @@ export function UserInfoModal({
               />
               <input
                 autoComplete="tel"
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-400/20"
+                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20 focus:outline-none"
                 inputMode="numeric"
                 maxLength={11}
                 onChange={(e) => {
@@ -360,7 +360,7 @@ export function UserInfoModal({
                 value={recipientPhone}
               />
               <textarea
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-400/20"
+                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20 focus:outline-none"
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="收货地址（省市区街道门牌号）"
                 required
@@ -378,7 +378,7 @@ export function UserInfoModal({
           ) : step === 'info' ? (
             <form className="space-y-3" onSubmit={handleSendOtp}>
               <input
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-400/20"
+                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20 focus:outline-none"
                 onChange={(e) => setName(e.target.value)}
                 placeholder="姓名"
                 required
@@ -387,7 +387,7 @@ export function UserInfoModal({
               />
               <input
                 autoComplete={identifierInputProps.autoComplete}
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-400/20"
+                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20 focus:outline-none"
                 inputMode={identifierInputProps.inputMode}
                 maxLength={identifierInputProps.maxLength}
                 onChange={(e) => {
@@ -403,7 +403,7 @@ export function UserInfoModal({
               />
               <input
                 autoComplete="tel"
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-400/20"
+                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20 focus:outline-none"
                 inputMode="numeric"
                 maxLength={11}
                 onChange={(e) => {
@@ -416,7 +416,7 @@ export function UserInfoModal({
                 value={recipientPhone}
               />
               <textarea
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-400/20"
+                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20 focus:outline-none"
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="收货地址（省市区街道门牌号）"
                 required
@@ -436,7 +436,7 @@ export function UserInfoModal({
             <form className="space-y-4" onSubmit={handleVerifyOtp}>
               <input
                 autoComplete="one-time-code"
-                className="w-full rounded-xl border border-gray-200 px-4 py-4 text-center text-2xl tracking-widest focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-400/20"
+                className="w-full rounded-xl border border-gray-200 px-4 py-4 text-center text-2xl tracking-widest focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20 focus:outline-none"
                 inputMode="numeric"
                 maxLength={6}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
@@ -454,7 +454,7 @@ export function UserInfoModal({
                 {loading ? '验证中...' : '确认登录'}
               </button>
               <button
-                className="w-full text-center text-gray-400 text-sm disabled:opacity-40"
+                className="w-full text-center text-sm text-gray-400 disabled:opacity-40"
                 disabled={countdown > 0}
                 onClick={() => {
                   setStep('info');

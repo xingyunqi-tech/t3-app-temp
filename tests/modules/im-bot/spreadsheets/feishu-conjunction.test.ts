@@ -57,9 +57,9 @@ describe('FeishuBitableAdapter — 连接词按各组的硬性要求解析', () 
   it('单字段 multiSelect 多值：同样自动用 or', async () => {
     const { bodies } = stubSearch();
     await adapter.queryRecordsWithMeta(config, { 标签: ['门户', '督导'] });
-    expect((bodies[0]?.filter as { conjunction: string }).conjunction).toBe(
-      'or',
-    );
+    expect(
+      (bodies[0]?.filter as { conjunction: string } | undefined)?.conjunction,
+    ).toBe('or');
   });
 
   it('单字段日期区间：仍然用 and', async () => {
@@ -67,9 +67,9 @@ describe('FeishuBitableAdapter — 连接词按各组的硬性要求解析', () 
     await adapter.queryRecordsWithMeta(config, {
       日期: { op: 'between', value: ['2026-05-01', '2026-05-31'] },
     });
-    expect((bodies[0]?.filter as { conjunction: string }).conjunction).toBe(
-      'and',
-    );
+    expect(
+      (bodies[0]?.filter as { conjunction: string } | undefined)?.conjunction,
+    ).toBe('and');
   });
 
   it('★ 多值 + 另一个条件：下推能下推的，剩下的在内存里补（A AND (B OR C)）', async () => {

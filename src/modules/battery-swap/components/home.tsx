@@ -1,19 +1,25 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { openLink } from '@/lib/dingtalk-utils';
 import { PackageCard } from '@/modules/battery-swap/components/package-card';
 import { PackageCardSkeletonList } from '@/modules/battery-swap/components/package-card-skeleton';
 import { MODULE_NAME } from '@/modules/battery-swap/constants';
 import { SkeletonBlock } from '@/shared/components/skeleton';
-import { api } from '@/trpc/react';
+import { useTRPC } from '@/trpc/react';
 
 function handleBuy(link: string) {
   openLink(link);
 }
 
 export default function BatterySwapHome() {
-  const { data: packages, isLoading } = api.batterySwap.list.useQuery();
-  const { data: bannerUrl } = api.batterySwap.bannerUrl.useQuery();
+  const trpc = useTRPC();
+  const { data: packages, isLoading } = useQuery(
+    trpc.batterySwap.list.queryOptions(),
+  );
+  const { data: bannerUrl } = useQuery(
+    trpc.batterySwap.bannerUrl.queryOptions(),
+  );
 
   return (
     <div className="min-h-screen bg-gray-100">

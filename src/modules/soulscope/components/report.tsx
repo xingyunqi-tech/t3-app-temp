@@ -26,7 +26,7 @@ export default async function ReportPage({
       <main className="min-h-screen bg-gray-50">
         <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
           <Link
-            className="mb-6 inline-block text-purple-600 text-sm hover:text-purple-700"
+            className="mb-6 inline-block text-sm text-purple-600 hover:text-purple-700"
             href={`/soulscope/results/${resultId}`}
           >
             &larr; 返回结果

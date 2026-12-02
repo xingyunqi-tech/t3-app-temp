@@ -89,7 +89,7 @@ export function PackageCard({
             <div className="min-w-0 flex-1">
               <div className="mb-1 flex items-center gap-2">
                 <span
-                  className="shrink-0 rounded-md px-2 py-0.5 font-bold text-[10px]"
+                  className="shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold"
                   style={{
                     backgroundColor: hexToRgba(accent, 0.12),
                     color: accent,
@@ -98,14 +98,14 @@ export function PackageCard({
                   {company}
                 </span>
               </div>
-              <h3 className="font-bold text-base text-gray-900 leading-tight">
+              <h3 className="text-base leading-tight font-bold text-gray-900">
                 {title}
               </h3>
             </div>
             <div className="ml-3 flex shrink-0 flex-col items-end">
               {detailImageUrl && (
                 <button
-                  className="mb-1 flex cursor-pointer items-center gap-1 font-medium text-[10px]"
+                  className="mb-1 flex cursor-pointer items-center gap-1 text-[10px] font-medium"
                   onClick={() => setShowDetail(true)}
                   style={{ color: hexToRgba(accent, 0.6) }}
                   type="button"
@@ -117,19 +117,19 @@ export function PackageCard({
               <div className="text-right">
                 <div className="flex items-baseline gap-1">
                   <span
-                    className="font-bold text-[10px]"
+                    className="text-[10px] font-bold"
                     style={{ color: accent }}
                   >
                     ¥
                   </span>
                   <span
-                    className="font-black text-xl leading-none"
+                    className="text-xl leading-none font-black"
                     style={{ color: accent }}
                   >
                     {formatPrice(salePrice)}
                   </span>
                 </div>
-                <div className="text-[10px] text-gray-400 leading-none line-through">
+                <div className="text-[10px] leading-none text-gray-400 line-through">
                   ¥{formatPrice(originalPrice)}
                 </div>
               </div>
@@ -155,13 +155,13 @@ export function PackageCard({
                     )}
                     <div className="flex flex-col">
                       <span
-                        className="font-semibold text-[10px]"
+                        className="text-[10px] font-semibold"
                         style={{ color: hexToRgba(accent, 0.8) }}
                       >
                         {s.model}
                       </span>
                       <span
-                        className="font-bold text-xs"
+                        className="text-xs font-bold"
                         style={{ color: accent }}
                       >
                         ¥{formatPrice(s.price)}/月
@@ -211,7 +211,7 @@ export function PackageCard({
             <div className="mt-4 grid grid-cols-2 gap-2">
               {buttons.map((b, i) => (
                 <button
-                  className={`flex items-center justify-center truncate rounded-xl px-2 py-2.5 font-bold text-sm text-white ${
+                  className={`flex items-center justify-center truncate rounded-xl px-2 py-2.5 text-sm font-bold text-white ${
                     buttons.length === 1 ? 'col-span-2' : ''
                   } ${buttons.length === 3 && i === 2 ? 'col-span-2' : ''}`}
                   key={i}
@@ -246,7 +246,7 @@ export function PackageCard({
             role="document"
           >
             <button
-              className="sticky top-2 z-10 float-right mr-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white text-xl"
+              className="sticky top-2 z-10 float-right mr-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-xl text-white"
               onClick={() => setShowDetail(false)}
               type="button"
             >
