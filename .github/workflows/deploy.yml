@@ -69,8 +69,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
-
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Generate build info
         id: info
         env:
@@ -95,10 +94,9 @@ jobs:
           TCR_NAMESPACE: ${{ vars.TENCENT_TCR_NAMESPACE }}
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Login to GHCR
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ env.GHCR_REGISTRY }}
           username: ${{ github.actor }}
@@ -123,7 +121,7 @@ jobs:
 
       - name: Login to TCR
         if: inputs.deploy
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ vars.TENCENT_TCR_REGISTRY }}
           username: ${{ vars.TENCENT_TCR_USERNAME }}
@@ -131,7 +129,7 @@ jobs:
 
       - name: Extract app metadata
         id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: |
             ${{ steps.repo.outputs.ghcr_image_name }}
@@ -143,7 +141,7 @@ jobs:
 
       - name: Extract nginx metadata
         id: nginx-meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: |
             ${{ steps.repo.outputs.ghcr_image_name }}-nginx
@@ -155,7 +153,7 @@ jobs:
 
       # nginx 镜像拷贝 builder 阶段的 .next/static，两个镜像必须使用相同的 build-args
       - name: Build and push app image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: deploy/Dockerfile
@@ -176,7 +174,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Build and push nginx image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: deploy/Dockerfile
@@ -214,8 +212,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
-
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check deploy secrets
         env:
           PREFIX: ${{ matrix.key }}
@@ -247,7 +244,7 @@ jobs:
         run: cp .env.example deploy/.env.example
 
       - name: Sync deploy files to server
-        uses: appleboy/scp-action@v1.0.0
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
         with:
           host: ${{ secrets[format('{0}_HOST', matrix.key)] }}
           port: ${{ secrets[format('{0}_PORT', matrix.key)] || 22 }}
@@ -259,7 +256,7 @@ jobs:
           overwrite: true
 
       - name: Deploy to server via SSH
-        uses: appleboy/ssh-action@v1.2.5
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         env:
           DEPLOY_PATH: ${{ secrets[format('{0}_PATH', matrix.key)] }}
           REGISTRY: ${{ vars.TENCENT_TCR_REGISTRY }}

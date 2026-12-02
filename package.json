@@ -27,7 +27,7 @@
     "start": "next start",
     "test": "vitest --run",
     "test:watch": "vitest",
-    "test:coverage": "vitest --coverage",
+    "test:coverage": "vitest --run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report",
     "type-check": "tsc --noEmit",
