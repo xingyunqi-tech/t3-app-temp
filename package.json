@@ -13,7 +13,6 @@
     "lint:fix": "biome check --write .",
     "lint:fix-unsafe": "biome check --write --unsafe .",
     "commit": "czg",
-    "changelog": "conventional-changelog -p angular -i CHANGELOG.md -s",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file=.env migrate.mjs",
     "db:push": "drizzle-kit push",
@@ -21,7 +20,7 @@
     "im-bot:events": "tsx --env-file=.env scripts/im-bot-inspect-events.ts",
     "db:encrypt-id-cards": "tsx --env-file=.env scripts/encrypt-id-cards.ts",
     "db:studio": "drizzle-kit studio",
-    "dev": "next dev --turbo",
+    "dev": "next dev",
     "prepare": "husky",
     "preview": "next build && next start",
     "start": "next start",
@@ -31,13 +30,11 @@
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report",
     "type-check": "tsc --noEmit",
-    "spell-check": "cspell --no-progress \"src/**\" \"tests/**\" \"scripts/**\" \"*.config.*\" \"*.json\" \"*.md\"",
-    "lint-staged": "lint-staged",
-    "commitlint": "commitlint --edit"
+    "spell-check": "cspell --no-progress"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,cjs,mjs}": [
-      "biome check --write --unsafe --no-errors-on-unmatched",
+      "biome check --write --no-errors-on-unmatched",
       "cspell --no-must-find-files"
     ],
     "*.json": [
@@ -46,11 +43,6 @@
     "*.css": [
       "biome check --write --no-errors-on-unmatched"
     ]
-  },
-  "config": {
-    "commitizen": {
-      "path": "node_modules/cz-git"
-    }
   },
   "dependencies": {
     "@ant-design/icons": "^6.1.0",
@@ -99,7 +91,7 @@
     "@playwright/test": "^1.58.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
-    "@types/node": "^25.3.2",
+    "@types/node": "^24.10.0",
     "@types/nodemailer": "^7.0.11",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
@@ -109,9 +101,7 @@
     "@unocss/reset": "^66.6.2",
     "@vitest/coverage-v8": "^4.0.18",
     "chalk": "^5.6.2",
-    "conventional-changelog-cli": "^5.0.0",
     "cspell": "^9.7.0",
-    "cz-git": "^1.12.0",
     "czg": "^1.12.0",
     "drizzle-kit": "^0.31.9",
     "esbuild": "^0.27.3",
@@ -123,8 +113,5 @@
     "typescript": "^5.9.3",
     "unocss": "^66.6.2",
     "vitest": "^4.0.18"
-  },
-  "ct3aMetadata": {
-    "initVersion": "7.40.0"
   }
 }

@@ -7,7 +7,6 @@
     "clientKind": "git"
   },
   "assist": {
-    "enabled": true,
     "actions": {
       "recommended": true,
       "source": {
@@ -21,12 +20,10 @@
     "includes": ["**", "!drizzle"]
   },
   "formatter": {
-    "enabled": true,
     "indentStyle": "space",
     "lineEnding": "lf"
   },
   "linter": {
-    "enabled": true,
     "rules": {
       "recommended": true,
       "suspicious": {
@@ -49,29 +46,205 @@
     }
   },
   "javascript": {
-    "assist": {
-      "enabled": true
-    },
     "formatter": {
-      "enabled": true,
       "quoteStyle": "single"
-    },
-    "linter": {
-      "enabled": true
     }
   },
   "css": {
-    "assist": {
-      "enabled": true
-    },
-    "formatter": {
-      "enabled": true
-    },
-    "linter": {
-      "enabled": true
-    },
     "parser": {
       "cssModules": true
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/modules/battery-swap/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/modules/**",
+                      "!@/modules/registry",
+                      "!@/modules/battery-swap",
+                      "!@/modules/battery-swap/**"
+                    ],
+                    "message": "业务模块之间不能互相引用，共用代码放到 src/shared 或 src/server。"
+                  },
+                  {
+                    "group": [
+                      "../**/im-bot",
+                      "../**/im-bot/**",
+                      "../**/lucky-wheel",
+                      "../**/lucky-wheel/**",
+                      "../**/sim-card",
+                      "../**/sim-card/**",
+                      "../**/soulscope",
+                      "../**/soulscope/**"
+                    ],
+                    "message": "业务模块之间不能互相引用，共用代码放到 src/shared 或 src/server。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/modules/im-bot/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/modules/**",
+                      "!@/modules/registry",
+                      "!@/modules/im-bot",
+                      "!@/modules/im-bot/**"
+                    ],
+                    "message": "业务模块之间不能互相引用，共用代码放到 src/shared 或 src/server。"
+                  },
+                  {
+                    "group": [
+                      "../**/battery-swap",
+                      "../**/battery-swap/**",
+                      "../**/lucky-wheel",
+                      "../**/lucky-wheel/**",
+                      "../**/sim-card",
+                      "../**/sim-card/**",
+                      "../**/soulscope",
+                      "../**/soulscope/**"
+                    ],
+                    "message": "业务模块之间不能互相引用，共用代码放到 src/shared 或 src/server。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/modules/lucky-wheel/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/modules/**",
+                      "!@/modules/registry",
+                      "!@/modules/lucky-wheel",
+                      "!@/modules/lucky-wheel/**"
+                    ],
+                    "message": "业务模块之间不能互相引用，共用代码放到 src/shared 或 src/server。"
+                  },
+                  {
+                    "group": [
+                      "../**/battery-swap",
+                      "../**/battery-swap/**",
+                      "../**/im-bot",
+                      "../**/im-bot/**",
+                      "../**/sim-card",
+                      "../**/sim-card/**",
+                      "../**/soulscope",
+                      "../**/soulscope/**"
+                    ],
+                    "message": "业务模块之间不能互相引用，共用代码放到 src/shared 或 src/server。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/modules/sim-card/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/modules/**",
+                      "!@/modules/registry",
+                      "!@/modules/sim-card",
+                      "!@/modules/sim-card/**"
+                    ],
+                    "message": "业务模块之间不能互相引用，共用代码放到 src/shared 或 src/server。"
+                  },
+                  {
+                    "group": [
+                      "../**/battery-swap",
+                      "../**/battery-swap/**",
+                      "../**/im-bot",
+                      "../**/im-bot/**",
+                      "../**/lucky-wheel",
+                      "../**/lucky-wheel/**",
+                      "../**/soulscope",
+                      "../**/soulscope/**"
+                    ],
+                    "message": "业务模块之间不能互相引用，共用代码放到 src/shared 或 src/server。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/modules/soulscope/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/modules/**",
+                      "!@/modules/registry",
+                      "!@/modules/soulscope",
+                      "!@/modules/soulscope/**"
+                    ],
+                    "message": "业务模块之间不能互相引用，共用代码放到 src/shared 或 src/server。"
+                  },
+                  {
+                    "group": [
+                      "../**/battery-swap",
+                      "../**/battery-swap/**",
+                      "../**/im-bot",
+                      "../**/im-bot/**",
+                      "../**/lucky-wheel",
+                      "../**/lucky-wheel/**",
+                      "../**/sim-card",
+                      "../**/sim-card/**"
+                    ],
+                    "message": "业务模块之间不能互相引用，共用代码放到 src/shared 或 src/server。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

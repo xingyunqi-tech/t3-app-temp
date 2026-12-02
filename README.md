@@ -17,7 +17,7 @@
 - [Biome](https://biomejs.dev/) — 代码格式化与 lint
 - [Vitest](https://vitest.dev/) — 单元测试
 - [Playwright](https://playwright.dev/) — E2E 测试
-- [Husky](https://typicode.github.io/husky/) — Git hooks (pre-commit / commit-msg / pre-push)
+- [Husky](https://typicode.github.io/husky/) — Git hooks (pre-commit / commit-msg)
 - [Commitlint](https://commitlint.js.org/) — 提交信息规范 (`type: subject`)
 - [cspell](https://cspell.org/) — 拼写检查
 

@@ -3,6 +3,15 @@
   "version": "0.2",
   "language": "en",
   "minWordLength": 3,
+  "files": [
+    "src/**",
+    "tests/**",
+    "e2e/**",
+    "scripts/**",
+    "*.config.*",
+    "*.json",
+    "*.md"
+  ],
   "caseSensitive": false,
   "dictionaries": [
     "typescript",
